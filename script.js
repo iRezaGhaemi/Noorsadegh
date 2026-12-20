@@ -11,6 +11,90 @@
   let cartItems = 0;
   let toastTimeout;
 
+  const heroSlider = document.querySelector('#heroSlider');
+  if (heroSlider) {
+    const slides = [...heroSlider.querySelectorAll('.hero-slide')];
+    const dots = [...heroSlider.querySelectorAll('[data-slide-to]')];
+    const previousButton = heroSlider.querySelector('[data-slide-prev]');
+    const nextButton = heroSlider.querySelector('[data-slide-next]');
+    const toggleButton = heroSlider.querySelector('[data-slide-toggle]');
+    const slideStatus = heroSlider.querySelector('[data-slide-status]');
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeSlide = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+    let userPaused = motionPreference.matches;
+    let pointerPaused = false;
+    let focusPaused = false;
+    let slideTimer;
+
+    const syncAutoplay = () => {
+      window.clearInterval(slideTimer);
+      const icon = toggleButton?.querySelector('use');
+      if (toggleButton) {
+        toggleButton.setAttribute('aria-pressed', String(userPaused));
+        toggleButton.setAttribute('aria-label', userPaused ? 'شروع حرکت خودکار بنرها' : 'توقف حرکت خودکار بنرها');
+        icon?.setAttribute('href', userPaused ? '#i-play' : '#i-pause');
+      }
+      if (!userPaused && !pointerPaused && !focusPaused && !document.hidden && slides.length > 1) {
+        slideTimer = window.setInterval(() => showSlide(activeSlide + 1, false), 6500);
+      }
+    };
+
+    const showSlide = (nextSlide, announce = true) => {
+      if (!slides.length) return;
+      activeSlide = (nextSlide + slides.length) % slides.length;
+      slides.forEach((slide, index) => {
+        const isActive = index === activeSlide;
+        slide.classList.toggle('is-active', isActive);
+        slide.setAttribute('aria-hidden', String(!isActive));
+        if ('inert' in slide) slide.inert = !isActive;
+        else if (isActive) slide.removeAttribute('inert');
+        else slide.setAttribute('inert', '');
+      });
+      dots.forEach((dot, index) => {
+        const isActive = index === activeSlide;
+        dot.classList.toggle('is-active', isActive);
+        if (isActive) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      if (announce && slideStatus) slideStatus.textContent = `بنر ${ (activeSlide + 1).toLocaleString('fa-IR') } از ${ slides.length.toLocaleString('fa-IR') }`;
+      syncAutoplay();
+    };
+
+    previousButton?.addEventListener('click', () => showSlide(activeSlide - 1));
+    nextButton?.addEventListener('click', () => showSlide(activeSlide + 1));
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => showSlide(Number(dot.dataset.slideTo)));
+    });
+    toggleButton?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      syncAutoplay();
+    });
+    heroSlider.addEventListener('pointerenter', () => {
+      pointerPaused = true;
+      syncAutoplay();
+    });
+    heroSlider.addEventListener('pointerleave', () => {
+      pointerPaused = false;
+      syncAutoplay();
+    });
+    heroSlider.addEventListener('focusin', () => {
+      focusPaused = true;
+      syncAutoplay();
+    });
+    heroSlider.addEventListener('focusout', (event) => {
+      if (!heroSlider.contains(event.relatedTarget)) {
+        focusPaused = false;
+        syncAutoplay();
+      }
+    });
+    document.addEventListener('visibilitychange', syncAutoplay);
+    motionPreference.addEventListener?.('change', (event) => {
+      if (event.matches) userPaused = true;
+      syncAutoplay();
+    });
+    syncAutoplay();
+  }
+
   const normalize = (value) => value
     .toLocaleLowerCase('fa-IR')
     .replace(/[يى]/g, 'ی')
