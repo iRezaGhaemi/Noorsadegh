@@ -28,7 +28,13 @@
           <div class="product-detail__image-frame">
             <span class="product-detail__badge" id="productDetailBadge"></span>
             <button class="favorite-button product-detail__favorite" id="productDetailFavorite" type="button" aria-label="افزودن محصول به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+            <button class="product-gallery-nav product-gallery-nav--previous" id="productGalleryPrevious" type="button" aria-label="تصویر قبلی محصول" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
             <img id="productDetailImage" src="assets/product-storage.jpg" alt="محصول فروشگاه نورصادق">
+            <button class="product-gallery-nav product-gallery-nav--next" id="productGalleryNext" type="button" aria-label="تصویر بعدی محصول" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+          </div>
+          <div class="product-detail__gallery-controls">
+            <div class="product-detail__thumbnails" id="productDetailThumbnails" role="group" aria-label="تصاویر محصول"></div>
+            <span class="product-detail__image-count" id="productDetailImageCount" aria-live="polite">۱ از ۱</span>
           </div>
           <div class="product-detail__image-caption"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>برای مشخصات نهایی، بسته‌بندی و موجودی با پشتیبانی هماهنگ کنید.</span></div>
         </div>

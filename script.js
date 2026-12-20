@@ -26,6 +26,19 @@
     : [];
   const getDefaultProductColor = (product) => getProductColorOptions(product)[0]?.value || '';
   const getProductColorLabel = (product, value) => getProductColorOptions(product).find((option) => option.value === value)?.name || '';
+  const getProductGalleryImages = (product) => {
+    const candidates = Array.isArray(product?.galleryImages) ? product.galleryImages : [];
+    const seen = new Set();
+    const gallery = candidates.map((entry, index) => {
+      const image = typeof entry === 'string' ? { src: entry } : entry;
+      if (!image || typeof image.src !== 'string' || !image.src.trim()) return null;
+      const src = image.src.trim();
+      if (seen.has(src)) return null;
+      seen.add(src);
+      return { src, alt: typeof image.alt === 'string' && image.alt.trim() ? image.alt.trim() : `${product.imageAlt || product.title}، تصویر ${index + 1}` };
+    }).filter(Boolean);
+    return gallery.length ? gallery : [{ src: product.image, alt: product.imageAlt || product.title }];
+  };
   const getProductBrandKey = (product) => {
     const brand = product?.brand;
     const identifier = product?.brandId || (brand && typeof brand === 'object' ? brand.id || brand.name : brand) || product?.brandName;
@@ -152,6 +165,34 @@
   const productDetailPage = document.body.dataset.page === 'product';
   const detailProductId = new URLSearchParams(window.location.search).get('id')?.trim().toUpperCase() || '';
   const currentDetailProduct = productDetailPage ? productsById.get(detailProductId) || null : null;
+  let productGalleryImages = [];
+  let activeProductGalleryIndex = 0;
+  const updateProductGallery = () => {
+    if (!productGalleryImages.length) return;
+    const currentImage = productGalleryImages[activeProductGalleryIndex];
+    const mainImage = $('#productDetailImage');
+    if (mainImage) {
+      mainImage.src = currentImage.src;
+      mainImage.alt = currentImage.alt;
+    }
+    const thumbnails = $('#productDetailThumbnails');
+    if (thumbnails) {
+      thumbnails.innerHTML = productGalleryImages.map((galleryImage, index) => `<button class="product-gallery-thumb${index === activeProductGalleryIndex ? ' is-active' : ''}" type="button" data-gallery-index="${index}" aria-label="نمایش تصویر ${formatNumber(index + 1)} از ${formatNumber(productGalleryImages.length)}" aria-pressed="${index === activeProductGalleryIndex}"><img src="${escapeHTML(galleryImage.src)}" alt="" loading="lazy" decoding="async"></button>`).join('');
+    }
+    const imageCount = $('#productDetailImageCount');
+    if (imageCount) imageCount.textContent = `${formatNumber(activeProductGalleryIndex + 1)} از ${formatNumber(productGalleryImages.length)}`;
+    const hasMultipleImages = productGalleryImages.length > 1;
+    const previousButton = $('#productGalleryPrevious');
+    const nextButton = $('#productGalleryNext');
+    if (previousButton) previousButton.hidden = !hasMultipleImages;
+    if (nextButton) nextButton.hidden = !hasMultipleImages;
+  };
+  const selectProductGalleryImage = (index) => {
+    if (!productGalleryImages.length) return;
+    activeProductGalleryIndex = (index + productGalleryImages.length) % productGalleryImages.length;
+    updateProductGallery();
+  };
+  const stepProductGallery = (amount) => selectProductGalleryImage(activeProductGalleryIndex + amount);
   const renderProductDetail = () => {
     if (!productDetailPage) return;
     const detail = $('#productDetail');
@@ -175,10 +216,12 @@
 
     const product = currentDetailProduct;
     const detailTitle = $('#productDetailTitle');
-    const image = $('#productDetailImage');
     const badge = $('#productDetailBadge');
     const categoryLabel = product.categoryLabel || 'محصولات نورصادق';
     const brandName = getProductBrandName(product);
+    productGalleryImages = getProductGalleryImages(product);
+    activeProductGalleryIndex = 0;
+    updateProductGallery();
     const colorOptions = getProductColorOptions(product);
     const colorOptionsRoot = $('#productColorOptions');
     const isHypothetical = product.attributesAreHypothetical === true;
@@ -215,10 +258,6 @@
     if (specifications) specifications.hidden = false;
     if (notFound) notFound.hidden = true;
     if (detailTitle) detailTitle.textContent = product.title;
-    if (image) {
-      image.src = product.image;
-      image.alt = product.imageAlt || product.title;
-    }
     if (badge) {
       badge.textContent = product.badge || '';
       badge.hidden = !product.badge;
@@ -259,6 +298,26 @@
     }
   };
   renderProductDetail();
+  $('#productDetailThumbnails')?.addEventListener('click', (event) => {
+    const thumbnail = event.target.closest('[data-gallery-index]');
+    if (thumbnail) selectProductGalleryImage(Number(thumbnail.dataset.galleryIndex));
+  });
+  $('#productGalleryPrevious')?.addEventListener('click', () => stepProductGallery(-1));
+  $('#productGalleryNext')?.addEventListener('click', () => stepProductGallery(1));
+  $('#productDetailThumbnails')?.addEventListener('keydown', (event) => {
+    const thumbnail = event.target.closest('[data-gallery-index]');
+    if (!thumbnail || !productGalleryImages.length) return;
+    const index = Number(thumbnail.dataset.galleryIndex);
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % productGalleryImages.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + productGalleryImages.length) % productGalleryImages.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = productGalleryImages.length - 1;
+    else return;
+    event.preventDefault();
+    selectProductGalleryImage(nextIndex);
+    $(`#productDetailThumbnails [data-gallery-index="${nextIndex}"]`)?.focus();
+  });
 
   const productCards = $$('.product-card');
   const productShelves = $$('.product-shelf');
