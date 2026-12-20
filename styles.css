@@ -370,10 +370,12 @@ img, svg { display: block; }
 .product-shelf--deals .section-kicker { color: #A87512; }
 .product-shelf__deal-tag { flex: 0 0 auto; padding: 7px 12px; border: 1px solid rgba(190,143,38,.2); border-radius: 30px; color: #946513; background: rgba(255,255,255,.76); font-size: 9.5px; font-weight: 800; }
 .product-shelf__deal-note { margin: 14px 2px 0; color: #8B7A59; font-size: 8.5px; line-height: 1.8; }
+/* Keep every product card the same height within each responsive product grid. */
+.product-grid, .product-related__grid { grid-auto-rows: 1fr; align-items: stretch; }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
-.product-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; transition: transform .23s ease, box-shadow .23s ease, border-color .23s ease; }
+.product-card { min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; transition: transform .23s ease, box-shadow .23s ease, border-color .23s ease; }
 .product-card:hover { transform: translateY(-4px); border-color: #CEDCF1; box-shadow: 0 14px 34px rgba(17,48,91,.09); }
-.product-photo { position: relative; aspect-ratio: 1 / 1; height: auto; margin: 10px 10px 0; display: grid; place-items: center; overflow: hidden; border-radius: 11px; background: linear-gradient(145deg, #F2F6FD, #E8F0FC); }
+.product-photo { position: relative; flex: 0 0 auto; aspect-ratio: 1 / 1; height: auto; margin: 10px 10px 0; display: grid; place-items: center; overflow: hidden; border-radius: 11px; background: linear-gradient(145deg, #F2F6FD, #E8F0FC); }
 .product-card-image { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .product-card:hover .product-card-image { transform: scale(1.035); }
 .product-badge { position: absolute; z-index: 2; top: 9px; right: 9px; padding: 3px 8px; border-radius: 20px; color: #FFFFFF; background: var(--primary); font-size: 9px; font-weight: 800; }
@@ -383,7 +385,7 @@ img, svg { display: block; }
 .favorite-button .icon { width: 15px; height: 15px; }
 .favorite-button:hover, .favorite-button.is-favorite { color: #FFFFFF; background: #E26773; transform: scale(1.05); }
 .favorite-button.is-favorite .icon { fill: currentColor; }
-.product-content { padding: 12px 13px 14px; }
+.product-content { min-width: 0; padding: 12px 13px 14px; display: flex; flex: 1 1 auto; flex-direction: column; }
 .product-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #9AA5B4; font-size: 9px; }
 .stock { display: inline-flex; align-items: center; gap: 4px; color: #3C9C73; white-space: nowrap; }
 .stock i { width: 5px; height: 5px; border-radius: 50%; background: #56BC8A; }
@@ -392,7 +394,7 @@ img, svg { display: block; }
 .product-pack { min-height: 32px; margin-top: 7px; padding: 4px 7px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid #E7EDF6; border-radius: 8px; background: #F7F9FC; }
 .product-pack > small { flex: 0 0 auto; color: #8794A6; font-size: 9px; line-height: 1.3; white-space: nowrap; }
 .product-pack__value { min-width: 0; max-width: 100%; display: inline-flex; align-items: center; overflow: hidden; color: var(--primary); font-size: 10.1px; font-weight: 800; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.product-price { margin-top: 11px; padding-top: 9px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; border-top: 1px solid #F0F2F6; }
+.product-price { margin: 11px 0 auto; padding-top: 9px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; border-top: 1px solid #F0F2F6; }
 .product-price > small { color: #98A3B1; font-size: 9px; }
 .product-price strong { color: var(--primary); font-size: 14.6px; white-space: nowrap; }
 .product-price strong small { color: #8B97A8; font-size: 9px; font-weight: 500; }
