@@ -47,6 +47,10 @@
   const getProductCategories = (product) => Array.isArray(product?.categories)
     ? product.categories
     : product?.category ? [product.category] : [];
+  const isDiscountedProduct = (product) => product?.badge === 'قیمت ویژه'
+    || product?.discounted === true
+    || Number(product?.discountPercent) > 0
+    || Number(product?.originalPrice) > Number(product?.price);
 
   const toast = $('#toast');
   let toastTimeout;
@@ -134,6 +138,13 @@
 
   const storeGrid = $('[data-store-grid]');
   if (storeGrid) storeGrid.innerHTML = catalog.map(productCardMarkup).join('');
+  const amazingDealsGrid = $('#amazingDealsGrid');
+  const amazingDealsSection = $('#amazing-deals');
+  if (amazingDealsGrid) {
+    const discountedProducts = catalog.filter(isDiscountedProduct);
+    amazingDealsGrid.innerHTML = discountedProducts.map(productCardMarkup).join('');
+    if (amazingDealsSection) amazingDealsSection.hidden = discountedProducts.length === 0;
+  }
 
   const enhanceProductCardLinks = (card, product) => {
     const detailUrl = productDetailUrl(product.id);
