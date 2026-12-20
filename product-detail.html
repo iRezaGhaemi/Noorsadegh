@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0047AB">
+  <meta name="description" content="جزئیات محصول و اطلاعات خرید همکاری از فروشگاه نورصادق.">
+  <title>جزئیات محصول | فروشگاه نورصادق</title>
+  <link rel="icon" type="image/png" href="assets/logo22.png">
+  <link rel="preload" href="assets/fonts/Modam-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Modam-Black.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="product">
+  <div id="siteHeaderMount"></div>
+
+  <main class="page-main product-detail-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسیر صفحه">
+        <a href="index.html#top">خانه</a><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        <a href="store.html">فروشگاه</a><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        <a id="productCategoryBreadcrumb" href="store.html">محصولات</a><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        <span id="productBreadcrumbTitle">جزئیات محصول</span>
+      </nav>
+
+      <section class="product-detail-layout" id="productDetail" aria-labelledby="productDetailTitle">
+        <div class="product-detail__gallery">
+          <div class="product-detail__image-frame">
+            <span class="product-detail__badge" id="productDetailBadge"></span>
+            <button class="favorite-button product-detail__favorite" id="productDetailFavorite" type="button" aria-label="افزودن محصول به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+            <img id="productDetailImage" src="assets/product-storage.jpg" alt="محصول فروشگاه نورصادق">
+          </div>
+          <div class="product-detail__image-caption"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>برای مشخصات نهایی، بسته‌بندی و موجودی با پشتیبانی هماهنگ کنید.</span></div>
+        </div>
+
+        <div class="product-detail__summary">
+          <div class="product-detail__eyebrow"><span id="productDetailCategory">محصولات نورصادق</span><span class="stock"><i></i> آمادهٔ استعلام</span></div>
+          <h1 id="productDetailTitle">جزئیات محصول</h1>
+          <p class="product-detail__description" id="productDetailDescription">اطلاعات این کالا را از کاتالوگ نورصادق بررسی کنید.</p>
+
+          <div class="product-detail__facts" aria-label="مشخصات اصلی محصول">
+            <div><span>کد محصول</span><strong id="productDetailSku">—</strong></div>
+            <div><span>دسته‌بندی</span><strong id="productDetailCategoryFact">—</strong></div>
+            <div><span>نوع فروش</span><strong id="productDetailSaleType">—</strong></div>
+            <div><span>برند</span><strong id="productDetailBrand">اطلاعات برند ثبت نشده است</strong></div>
+          </div>
+
+          <div class="product-detail__price-box">
+            <div><span>قیمت همکاری از</span><strong id="productDetailPrice">—</strong></div>
+            <small>قیمت درج‌شده برای استعلام همکاری است؛ شرایط و موجودی را پیش از سفارش نهایی هماهنگ کنید.</small>
+          </div>
+
+          <div class="product-detail__purchase">
+            <div class="product-detail__quantity-row">
+              <span>تعداد برای افزودن</span>
+              <div class="product-quantity-control product-detail__quantity" role="group" aria-label="تعداد محصول برای افزودن به سبد خرید">
+                <button class="product-quantity-control__button product-quantity-control__button--increase" id="productDetailIncrease" type="button" aria-label="افزایش تعداد"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <output class="product-quantity-control__value" id="productDetailQuantity" aria-live="polite" aria-atomic="true">۱</output>
+                <button class="product-quantity-control__button product-quantity-control__button--decrease" id="productDetailDecrease" type="button" aria-label="کاهش تعداد" disabled><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              </div>
+            </div>
+            <button class="add-to-cart product-detail__add" id="productDetailAddToCart" type="button"><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg> افزودن به سبد خرید</button>
+          </div>
+          <p class="product-detail__status" id="productDetailStatus" role="status" aria-live="polite" hidden></p>
+          <div class="notice product-detail__notice"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span>هزینه و زمان ارسال، حداقل سفارش و جزئیات بسته‌بندی براساس مقصد و نوع فروش مشخص می‌شود؛ پیش از نهایی‌کردن خرید از پشتیبانی استعلام بگیرید.</span></div>
+        </div>
+      </section>
+
+      <section class="product-detail__description-card" aria-labelledby="productDescriptionTitle">
+        <div class="section-heading section-heading--compact"><div><span class="section-kicker">اطلاعات کالا</span><h2 id="productDescriptionTitle">دربارهٔ محصول</h2></div></div>
+        <p id="productDetailLongDescription">توضیحات کالا در کاتالوگ نورصادق درج شده است.</p>
+      </section>
+
+      <section class="product-related" aria-labelledby="productRelatedTitle">
+        <div class="section-heading section-heading--compact">
+          <div><span class="section-kicker">انتخاب‌های دیگر</span><h2 id="productRelatedTitle">محصولات مرتبط</h2></div>
+          <a class="text-link" href="store.html">بازگشت به فروشگاه <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
+        </div>
+        <div class="product-related__grid" id="relatedProducts"></div>
+      </section>
+
+      <section class="product-not-found" id="productNotFound" aria-labelledby="productNotFoundTitle" hidden>
+        <span class="product-not-found__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+        <h1 id="productNotFoundTitle">محصول پیدا نشد</h1>
+        <p>لینک محصول معتبر نیست یا این کالا در کاتالوگ فعلی وجود ندارد.</p>
+        <a class="button button--light" href="store.html">رفتن به فروشگاه <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
+      </section>
+    </div>
+  </main>
+
+  <div id="siteFooterMount"></div>
+  <script src="products.js" defer></script>
+  <script src="blog-data.js" defer></script>
+  <script src="site-shell.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -84,17 +84,19 @@
     cartLink?.setAttribute('aria-label', `سبد خرید، ${formatNumber(count)} کالا`);
   };
 
+  const productDetailUrl = (id) => `product-detail.html?id=${encodeURIComponent(id)}`;
   const productCardMarkup = (product) => `
     <article class="product-card" data-product-id="${escapeHTML(product.id)}" data-search="${escapeHTML(`${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType} ${getProductBrandName(product)}`)}">
       <div class="product-photo">
         <span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(product.badge)}</span>
         <button class="favorite-button" type="button" aria-label="افزودن ${escapeHTML(product.title)} به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
-        <img class="product-card-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy" decoding="async">
+        <a class="product-photo__link" href="${escapeHTML(productDetailUrl(product.id))}" aria-label="مشاهده جزئیات ${escapeHTML(product.title)}"><img class="product-card-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy" decoding="async"></a>
       </div>
       <div class="product-content">
         <div class="product-meta"><span>کد محصول: ${escapeHTML(product.id)}</span><span class="stock"><i></i> موجود</span></div>
-        <h3>${escapeHTML(product.title)}</h3>
+        <h3><a class="product-card__title-link" href="${escapeHTML(productDetailUrl(product.id))}">${escapeHTML(product.title)}</a></h3>
         <p class="product-note">${escapeHTML(product.description)}</p>
+        <a class="product-detail-link" href="${escapeHTML(productDetailUrl(product.id))}">مشاهده جزئیات محصول <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
         <div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">${escapeHTML(product.saleType)}</span></div>
         <div class="product-price"><small>قیمت همکاری از</small><strong>${formatNumber(product.price)} <small>تومان</small></strong></div>
         <button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button>
@@ -103,6 +105,119 @@
 
   const storeGrid = $('[data-store-grid]');
   if (storeGrid) storeGrid.innerHTML = catalog.map(productCardMarkup).join('');
+
+  const enhanceProductCardLinks = (card, product) => {
+    const detailUrl = productDetailUrl(product.id);
+    const image = $('.product-card-image', card);
+    if (image && !image.closest('.product-photo__link')) {
+      const imageLink = document.createElement('a');
+      imageLink.className = 'product-photo__link';
+      imageLink.href = detailUrl;
+      imageLink.setAttribute('aria-label', `مشاهده جزئیات ${product.title}`);
+      image.replaceWith(imageLink);
+      imageLink.append(image);
+    }
+
+    const title = $('.product-content h3', card);
+    if (title && !$('.product-card__title-link', title)) {
+      const titleLink = document.createElement('a');
+      titleLink.className = 'product-card__title-link';
+      titleLink.href = detailUrl;
+      titleLink.textContent = product.title;
+      title.replaceChildren(titleLink);
+    }
+
+    const content = $('.product-content', card);
+    if (content && !$('.product-detail-link', content)) {
+      const detailLink = document.createElement('a');
+      detailLink.className = 'product-detail-link';
+      detailLink.href = detailUrl;
+      detailLink.innerHTML = 'مشاهده جزئیات محصول <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>';
+      const note = $('.product-note', content);
+      if (note) note.insertAdjacentElement('afterend', detailLink);
+      else content.append(detailLink);
+    }
+  };
+  $$('.product-card').forEach((card) => {
+    const product = productsById.get(card.dataset.productId);
+    if (product) enhanceProductCardLinks(card, product);
+  });
+
+  const productDetailPage = document.body.dataset.page === 'product';
+  const detailProductId = new URLSearchParams(window.location.search).get('id')?.trim().toUpperCase() || '';
+  const currentDetailProduct = productDetailPage ? productsById.get(detailProductId) || null : null;
+  const renderProductDetail = () => {
+    if (!productDetailPage) return;
+    const detail = $('#productDetail');
+    const notFound = $('#productNotFound');
+    const descriptionCard = $('.product-detail__description-card');
+    const relatedSection = $('.product-related');
+    const relatedRoot = $('#relatedProducts');
+
+    if (!currentDetailProduct) {
+      if (detail) detail.hidden = true;
+      if (descriptionCard) descriptionCard.hidden = true;
+      if (relatedSection) relatedSection.hidden = true;
+      if (notFound) notFound.hidden = false;
+      document.title = 'محصول پیدا نشد | فروشگاه نورصادق';
+      const description = $('meta[name="description"]');
+      if (description) description.content = 'محصول درخواستی در کاتالوگ فعلی فروشگاه نورصادق پیدا نشد.';
+      return;
+    }
+
+    const product = currentDetailProduct;
+    const detailTitle = $('#productDetailTitle');
+    const image = $('#productDetailImage');
+    const badge = $('#productDetailBadge');
+    const categoryLabel = product.categoryLabel || 'محصولات نورصادق';
+    const brandName = getProductBrandName(product);
+
+    if (detail) detail.hidden = false;
+    if (notFound) notFound.hidden = true;
+    if (detailTitle) detailTitle.textContent = product.title;
+    if (image) {
+      image.src = product.image;
+      image.alt = product.imageAlt || product.title;
+    }
+    if (badge) {
+      badge.textContent = product.badge || '';
+      badge.hidden = !product.badge;
+    }
+    $('#productBreadcrumbTitle') && ($('#productBreadcrumbTitle').textContent = product.title);
+    const categoryBreadcrumb = $('#productCategoryBreadcrumb');
+    if (categoryBreadcrumb) {
+      categoryBreadcrumb.textContent = categoryLabel;
+      categoryBreadcrumb.href = `store.html?category=${encodeURIComponent(product.category || 'all')}`;
+    }
+    $('#productDetailCategory') && ($('#productDetailCategory').textContent = categoryLabel);
+    $('#productDetailSku') && ($('#productDetailSku').textContent = product.id);
+    $('#productDetailCategoryFact') && ($('#productDetailCategoryFact').textContent = categoryLabel);
+    $('#productDetailBrand') && ($('#productDetailBrand').textContent = brandName || 'اطلاعات برند ثبت نشده است');
+    $('#productDetailSaleType') && ($('#productDetailSaleType').textContent = product.saleType || 'برای استعلام');
+    $('#productDetailPrice') && ($('#productDetailPrice').textContent = formatPrice(product.price));
+    $('#productDetailDescription') && ($('#productDetailDescription').textContent = product.description || 'برای دریافت توضیحات این کالا با پشتیبانی تماس بگیرید.');
+    $('#productDetailLongDescription') && ($('#productDetailLongDescription').textContent = `در کاتالوگ نورصادق، ${product.title} با توضیح «${product.description}» معرفی شده است. نوع فروش ثبت‌شده برای این کالا ${product.saleType} است. برای دریافت اطلاعات تکمیلی دربارهٔ مشخصات، بسته‌بندی یا موجودی، پیش از سفارش با پشتیبانی هماهنگ کنید.`);
+    const favorite = $('#productDetailFavorite');
+    if (favorite) favorite.setAttribute('aria-label', `افزودن ${product.title} به علاقه‌مندی‌ها`);
+    if (detailTitle) document.title = `${product.title} | فروشگاه نورصادق`;
+    const description = $('meta[name="description"]');
+    if (description) description.content = `${product.title}؛ کد ${product.id}، ${product.saleType} و قیمت همکاری از ${formatPrice(product.price)}. اطلاعات برند و موجودی را از نورصادق استعلام کنید.`;
+
+    if (relatedRoot) {
+      const score = (candidate) => getProductCategories(candidate).filter((category) => getProductCategories(product).includes(category)).length;
+      const related = catalog.filter((candidate) => candidate.id !== product.id)
+        .sort((a, b) => score(b) - score(a) || (b.popularity || 0) - (a.popularity || 0))
+        .slice(0, 4);
+      relatedRoot.innerHTML = related.map(productCardMarkup).join('');
+      related.forEach((candidate) => {
+        const card = $(`.product-card[data-product-id="${candidate.id}"]`, relatedRoot);
+        if (card) enhanceProductCardLinks(card, candidate);
+      });
+      if (relatedSection) relatedSection.hidden = related.length === 0;
+    }
+  };
+  renderProductDetail();
+
   const productCards = $$('.product-card');
   const productShelves = $$('.product-shelf');
   const productControls = [];
@@ -122,6 +237,48 @@
     if (quantity > 0) cart.push({ id, quantity });
     saveCart();
   };
+
+  if (productDetailPage && currentDetailProduct) {
+    let requestedQuantity = 1;
+    const quantityOutput = $('#productDetailQuantity');
+    const increaseButton = $('#productDetailIncrease');
+    const decreaseButton = $('#productDetailDecrease');
+    const addButton = $('#productDetailAddToCart');
+    const status = $('#productDetailStatus');
+    const updateRequestedQuantity = () => {
+      if (quantityOutput) quantityOutput.textContent = formatNumber(requestedQuantity);
+      if (increaseButton) increaseButton.disabled = requestedQuantity >= 999;
+      if (decreaseButton) decreaseButton.disabled = requestedQuantity <= 1;
+    };
+
+    increaseButton?.addEventListener('click', () => {
+      requestedQuantity = Math.min(999, requestedQuantity + 1);
+      updateRequestedQuantity();
+    });
+    decreaseButton?.addEventListener('click', () => {
+      requestedQuantity = Math.max(1, requestedQuantity - 1);
+      updateRequestedQuantity();
+    });
+    addButton?.addEventListener('click', () => {
+      const alreadyInCart = getCartQuantity(currentDetailProduct.id);
+      const quantityToAdd = Math.min(requestedQuantity, 999 - alreadyInCart);
+      if (quantityToAdd <= 0) {
+        if (status) {
+          status.textContent = 'حداکثر تعداد مجاز این کالا در سبد خرید ثبت شده است.';
+          status.hidden = false;
+        }
+        return;
+      }
+      setCartQuantity(currentDetailProduct.id, alreadyInCart + quantityToAdd);
+      const message = `${formatNumber(quantityToAdd)} عدد از «${currentDetailProduct.title}» به سبد خرید اضافه شد.`;
+      if (status) {
+        status.textContent = message;
+        status.hidden = false;
+      }
+      showToast(message);
+    });
+    updateRequestedQuantity();
+  }
 
   productCards.forEach((card) => {
     const product = productsById.get(card.dataset.productId);
