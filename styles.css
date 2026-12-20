@@ -17,6 +17,20 @@
 
 @font-face {
   font-family: "Modam";
+  src: url("assets/fonts/Modam-ExtraLight.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-Light.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
   src: url("assets/fonts/Modam-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
@@ -65,7 +79,8 @@ body {
   min-width: 320px;
   color: var(--ink);
   background: #FFFFFF;
-  font-family: Vazirmatn, IRANSans, Tahoma, Arial, sans-serif;
+  font-family: "Modam", Vazirmatn, IRANSans, Tahoma, Arial, sans-serif;
+  font-synthesis: none;
   font-size: 14px;
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
