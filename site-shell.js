@@ -50,9 +50,9 @@
       <button type="submit">جست‌وجو</button>
     </form>
     <div class="header-actions">
-      <a href="contact.html#partner-inquiry" class="header-action header-action--account">
+      <a href="login.html" class="header-action header-action--account">
         <span class="action-icon"><svg class="icon"><use href="#i-user"/></svg></span>
-        <span><strong>همکاری با ما</strong><small>حساب همکاران</small></span>
+        <span><strong>ورود به حساب</strong><small>حساب همکاران</small></span>
       </a>
       <a class="cart-button" href="cart.html" aria-label="سبد خرید، ۰ کالا">
         <span class="cart-button__icon"><svg class="icon"><use href="#i-cart"/></svg><b id="cartCount" data-cart-count aria-live="polite" aria-atomic="true">۰</b></span>
@@ -119,6 +119,7 @@
       <a class="nav-link" data-nav-link="partner" href="contact.html#partner-inquiry">درخواست همکاری</a>
       <a class="nav-link" data-nav-link="blog" href="blog.html">مجله نورصادق</a>
       <a class="nav-link" data-nav-link="contact" href="contact.html">تماس با ما</a>
+      <a class="nav-link nav-link--mobile-account" data-nav-link="login" href="login.html">ورود همکاران</a>
       <span class="nav-spacer"></span>
       <span class="nav-note"><svg class="icon"><use href="#i-shield"/></svg> خرید مستقیم از پخش</span>
     </div>
@@ -132,7 +133,7 @@
       <div class="social-links"><a href="contact.html" aria-label="اینستاگرام"><svg class="icon"><use href="#i-instagram"/></svg></a><a href="tel:02155501234" aria-label="تماس تلفنی"><svg class="icon"><use href="#i-phone"/></svg></a><a href="mailto:info@noorsadegh.ir" aria-label="ایمیل"><svg class="icon"><use href="#i-mail"/></svg></a></div>
     </div>
     <div class="footer-column"><h3>دسترسی سریع</h3><a href="store.html">فروشگاه</a><a href="store.html?sort=popular">پرفروش‌ترین‌ها</a><a href="contact.html#partner-inquiry">درخواست همکاری</a><a href="blog.html">مجله نورصادق</a></div>
-    <div class="footer-column"><h3>راهنمای خرید</h3><a href="store.html">مشاهده محصولات</a><a href="cart.html">سبد خرید</a><a href="checkout.html">ثبت درخواست سفارش</a><a href="contact.html">سؤالات و پشتیبانی</a></div>
+    <div class="footer-column"><h3>راهنمای خرید</h3><a href="store.html">مشاهده محصولات</a><a href="cart.html">سبد خرید</a><a href="checkout.html">ثبت درخواست سفارش</a><a href="login.html">ورود همکاران</a><a href="contact.html">سؤالات و پشتیبانی</a></div>
     <div class="footer-column footer-contact"><h3>راه‌های ارتباطی</h3><a href="tel:02155501234"><svg class="icon"><use href="#i-phone"/></svg> ۰۲۱-۵۵۵۰۱۲۳۴</a><a href="mailto:info@noorsadegh.ir"><svg class="icon"><use href="#i-mail"/></svg> info@noorsadegh.ir</a><span><svg class="icon"><use href="#i-location"/></svg> تهران، بازار بزرگ تهران</span><span><svg class="icon"><use href="#i-clock"/></svg> شنبه تا پنجشنبه، ۹ تا ۱۷</span>
       <div class="footer-trust" aria-label="جایگاه نماد اعتماد الکترونیکی"><div class="footer-trust__slot" id="enamad-slot"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>جایگاه اینماد</span></div><div class="footer-trust__copy"><strong>نماد اعتماد الکترونیکی</strong><small>نشان رسمی اینماد پس از دریافت، در این بخش قرار می‌گیرد.</small></div></div>
     </div>
@@ -144,7 +145,9 @@
   const page = document.body.dataset.page || '';
   const activePage = page === 'article' || page === 'blog'
     ? 'blog'
-    : page === 'home'
+    : page === 'login'
+      ? 'login'
+      : page === 'home'
       ? 'home'
       : page === 'store'
         ? 'store'
@@ -154,4 +157,9 @@
   const activeLink = activePage && headerMount.querySelector(`[data-nav-link="${activePage}"]`);
   activeLink?.classList.add('is-active');
   activeLink?.setAttribute('aria-current', 'page');
+  if (page === 'login') {
+    const accountLink = headerMount.querySelector('.header-action--account');
+    accountLink?.classList.add('is-active');
+    accountLink?.setAttribute('aria-current', 'page');
+  }
 })();

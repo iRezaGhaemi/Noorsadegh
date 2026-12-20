@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0047AB">
-  <meta name="description" content="فهرست محصولات خانه و آشپزخانه نورصادق، دسته‌بندی کالاها و قیمت‌های همکاری.">
+  <meta name="description" content="فهرست محصولات خانه و آشپزخانه نورصادق؛ جست‌وجو و فیلتر کالاها براساس دسته، قیمت، برند و نوع فروش.">
   <title>فروشگاه محصولات | نورصادق</title>
   <link rel="icon" type="image/png" href="assets/logo22.png">
   <link rel="preload" href="assets/fonts/Modam-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -18,25 +18,54 @@
     <div class="container">
       <nav class="breadcrumb" aria-label="مسیر صفحه"><a href="index.html#top">خانه</a><svg class="icon"><use href="#i-chevron"/></svg><span>فروشگاه</span></nav>
       <section class="page-hero" aria-labelledby="store-title">
-        <div class="page-hero__copy"><span class="eyebrow">کالای کاربردی، خرید همکاری</span><h1 id="store-title">فروشگاه نورصادق</h1><p>محصولات خانه و آشپزخانه را بر اساس دسته‌بندی پیدا کنید؛ نوع فروش و قیمت هر کالا در کارت آن مشخص است.</p></div>
+        <div class="page-hero__copy"><span class="eyebrow">کالای کاربردی، خرید همکاری</span><h1 id="store-title">فروشگاه نورصادق</h1><p>محصولات را با فیلترهای دقیق‌تر پیدا کنید؛ قیمت و نوع فروش هر کالا در کارت آن مشخص است.</p></div>
         <div class="page-hero__stat"><strong>۸</strong><small>محصول در فروشگاه</small></div>
       </section>
       <div class="store-layout">
-        <aside class="store-categories" aria-label="فیلتر دسته‌بندی محصولات">
-          <h2>دسته‌بندی محصولات</h2>
-          <div class="store-categories__list">
-            <button class="store-category is-active" type="button" data-category-filter="all" aria-pressed="true"><span>همه محصولات</span><span class="store-category__count">۸</span></button>
-            <button class="store-category" type="button" data-category-filter="storage" aria-pressed="false"><span>ظروف نگهداری</span><span class="store-category__count">۳</span></button>
-            <button class="store-category" type="button" data-category-filter="cookware" aria-pressed="false"><span>پخت‌وپز</span><span class="store-category__count">۲</span></button>
-            <button class="store-category" type="button" data-category-filter="tableware" aria-pressed="false"><span>سرو و پذیرایی</span><span class="store-category__count">۱</span></button>
-            <button class="store-category" type="button" data-category-filter="utility" aria-pressed="false"><span>سطل و لگن</span><span class="store-category__count">۱</span></button>
-            <button class="store-category" type="button" data-category-filter="drinkware" aria-pressed="false"><span>بطری و نوشیدنی</span><span class="store-category__count">۱</span></button>
-            <button class="store-category" type="button" data-category-filter="lunchbox" aria-pressed="false"><span>ظروف غذا و همراه</span><span class="store-category__count">۱</span></button>
-          </div>
+        <aside class="store-filters" aria-label="فیلترهای محصولات">
+          <div class="store-filters__header"><div><span>پیدا کردن سریع‌تر</span><h2>فیلتر محصولات</h2></div><button class="store-reset" id="storeClearFilters" type="button">پاک‌کردن</button></div>
+          <section class="store-active-filters" id="activeFilters" aria-label="فیلترهای انتخاب‌شده" hidden><div class="store-active-filters__heading"><strong>انتخاب‌های شما</strong><span id="activeFilterCount">۰</span></div><div class="store-active-filters__chips" id="activeFilterChips"></div></section>
+          <details class="store-filter-group" open>
+            <summary><span>دسته‌بندی</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="store-filter-group__content">
+              <div class="store-categories__list" aria-label="دسته‌بندی کالاها">
+                <button class="store-category is-active" type="button" data-category-filter="all" aria-pressed="true"><span>همه محصولات</span><span class="store-category__count">۸</span></button>
+                <button class="store-category" type="button" data-category-filter="storage" aria-pressed="false"><span>ظروف نگهداری</span><span class="store-category__count">۳</span></button>
+                <button class="store-category" type="button" data-category-filter="cookware" aria-pressed="false"><span>پخت‌وپز</span><span class="store-category__count">۲</span></button>
+                <button class="store-category" type="button" data-category-filter="tableware" aria-pressed="false"><span>سرو و پذیرایی</span><span class="store-category__count">۱</span></button>
+                <button class="store-category" type="button" data-category-filter="utility" aria-pressed="false"><span>سطل و لگن</span><span class="store-category__count">۱</span></button>
+                <button class="store-category" type="button" data-category-filter="drinkware" aria-pressed="false"><span>بطری و نوشیدنی</span><span class="store-category__count">۱</span></button>
+                <button class="store-category" type="button" data-category-filter="lunchbox" aria-pressed="false"><span>ظروف غذا و همراه</span><span class="store-category__count">۱</span></button>
+              </div>
+            </div>
+          </details>
+          <details class="store-filter-group" open>
+            <summary><span>بازهٔ قیمت</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="store-filter-group__content">
+              <div class="store-price-filter__fields">
+                <label class="store-price-field" for="filterPriceMin"><span>حداقل</span><span class="store-price-field__input"><input id="filterPriceMin" type="text" inputmode="numeric" autocomplete="off" placeholder="۰" aria-label="حداقل قیمت به تومان"><small>تومان</small></span></label>
+                <label class="store-price-field" for="filterPriceMax"><span>حداکثر</span><span class="store-price-field__input"><input id="filterPriceMax" type="text" inputmode="numeric" autocomplete="off" placeholder="بدون سقف" aria-label="حداکثر قیمت به تومان"><small>تومان</small></span></label>
+              </div>
+              <p class="filter-hint">هر کدام را خالی بگذارید، آن حد اعمال نمی‌شود.</p>
+              <p class="filter-error" id="priceFilterError" role="alert" hidden></p>
+              <button class="filter-apply" id="applyPriceFilter" type="button">اعمال بازه قیمت</button>
+            </div>
+          </details>
+          <details class="store-filter-group">
+            <summary><span>برند</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="store-filter-group__content"><div class="store-filter-options" id="brandFilterOptions" aria-label="فیلتر براساس برند"></div></div>
+          </details>
+          <details class="store-filter-group">
+            <summary><span>نوع فروش</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <div class="store-filter-group__content"><div class="store-filter-options" id="saleTypeFilterOptions" aria-label="فیلتر براساس نوع فروش"></div></div>
+          </details>
+          <div class="store-filter-feature"><label class="filter-check"><input id="popularOnly" type="checkbox"><span>نمایش پرفروش‌ها</span></label></div>
+          <p class="store-filters__note">برند فقط زمانی نمایش داده می‌شود که مشخصات آن در کاتالوگ محصول ثبت شده باشد.</p>
         </aside>
+
         <section class="store-results" aria-label="فهرست محصولات">
           <div class="store-toolbar">
-            <div class="store-toolbar__count"><strong id="storeResultCount">۸</strong> محصول</div>
+            <div class="store-toolbar__count" aria-live="polite"><strong id="storeResultCount">۸</strong> محصول</div>
             <label for="storeSort">مرتب‌سازی
               <select id="storeSort"><option value="popular">پیشنهاد نورصادق</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="name">نام کالا</option></select>
             </label>
@@ -44,7 +73,7 @@
           <section class="product-shelf store-shelf" id="store-shelf" aria-label="محصولات فروشگاه">
             <div class="product-grid store-grid" data-store-grid></div>
           </section>
-          <div class="store-empty" id="storeEmpty" hidden><strong>محصولی با این مشخصات پیدا نشد</strong><p>دسته‌بندی یا عبارت جست‌وجو را تغییر دهید.</p><button class="button button--light" type="button" id="storeClearFilters">نمایش همه محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></button></div>
+          <div class="store-empty" id="storeEmpty" hidden><strong>محصولی با این مشخصات پیدا نشد</strong><p>فیلترها را تغییر دهید یا دوباره همهٔ محصولات را ببینید.</p><button class="button button--light" type="button" id="storeEmptyClearFilters">پاک‌کردن فیلترها <svg class="icon"><use href="#i-arrow-left"/></svg></button></div>
         </section>
       </div>
       <div class="notice" style="margin-top:22px"><svg class="icon"><use href="#i-shield"/></svg><span>قیمت‌ها به تومان و به‌عنوان «قیمت همکاری از» نمایش داده می‌شوند. موجودی، نوع بسته‌بندی و هزینهٔ ارسال را پیش از نهایی‌کردن سفارش با پشتیبانی هماهنگ کنید.</span></div>

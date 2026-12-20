@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0047AB">
+  <meta name="description" content="ورود همکاران به حساب کاربری نورصادق.">
+  <title>ورود همکاران | نورصادق</title>
+  <link rel="icon" type="image/png" href="assets/logo22.png">
+  <link rel="preload" href="assets/fonts/Modam-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Modam-Black.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="login">
+  <div id="siteHeaderMount"></div>
+
+  <main class="page-main login-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسیر صفحه"><a href="index.html#top">خانه</a><svg class="icon"><use href="#i-chevron"/></svg><span>ورود همکاران</span></nav>
+      <section class="login-shell" aria-labelledby="login-title">
+        <div class="login-intro">
+          <span class="login-intro__mark" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
+          <span class="eyebrow">پنل همکاران نورصادق</span>
+          <h1>خوش آمدید</h1>
+          <p>برای دسترسی به حساب همکاری، اطلاعات ورود خود را وارد کنید.</p>
+          <ul class="login-benefits">
+            <li><svg class="icon"><use href="#i-check"/></svg><span>پیگیری درخواست‌ها و سفارش‌ها</span></li>
+            <li><svg class="icon"><use href="#i-check"/></svg><span>دسترسی سریع به محصولات همکاری</span></li>
+            <li><svg class="icon"><use href="#i-check"/></svg><span>هماهنگی مستقیم با پشتیبانی</span></li>
+          </ul>
+          <div class="login-intro__footer"><span>هنوز همکار نورصادق نیستید؟</span><a href="contact.html#partner-inquiry">درخواست همکاری <svg class="icon"><use href="#i-arrow-left"/></svg></a></div>
+        </div>
+        <div class="login-card">
+          <div class="login-card__heading"><span class="section-kicker">ورود امن</span><h2 id="login-title">ورود به حساب همکاران</h2><p>شماره موبایل یا ایمیل و رمز عبور خود را وارد کنید.</p></div>
+          <div class="notice login-notice"><svg class="icon"><use href="#i-shield"/></svg><span>این صفحه هنوز به سامانهٔ احراز هویت متصل نیست؛ اطلاعات ورود ارسال یا ذخیره نمی‌شود.</span></div>
+          <form id="loginForm" class="login-form">
+            <div class="form-field"><label for="loginIdentifier">شماره موبایل یا ایمیل</label><input id="loginIdentifier" name="identifier" type="text" inputmode="email" autocomplete="username" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></div>
+            <div class="form-field"><label for="loginPassword">رمز عبور</label><div class="login-password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="رمز عبور حساب همکاران" required><button id="toggleLoginPassword" type="button" aria-label="نمایش رمز عبور" aria-pressed="false">نمایش</button></div></div>
+            <div class="login-form__options"><label class="login-remember"><input type="checkbox" name="remember"><span>مرا به خاطر بسپار</span></label><a href="contact.html">بازیابی رمز عبور</a></div>
+            <button class="button button--light login-submit" type="submit">ورود به حساب <svg class="icon"><use href="#i-arrow-left"/></svg></button>
+            <p class="login-status" id="loginStatus" role="status" aria-live="polite" hidden></p>
+          </form>
+          <div class="login-card__footer"><svg class="icon"><use href="#i-headset"/></svg><span>برای ساخت حساب یا بازیابی دسترسی، با <a href="contact.html">پشتیبانی نورصادق</a> تماس بگیرید.</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="siteFooterMount"></div>
+  <script src="products.js" defer></script>
+  <script src="blog-data.js" defer></script>
+  <script src="site-shell.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

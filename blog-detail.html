@@ -13,24 +13,50 @@
 </head>
 <body data-page="article">
   <div id="siteHeaderMount"></div>
+  <div class="reading-progress" id="readingProgress" role="progressbar" aria-label="پیشرفت مطالعه مقاله" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="۰ درصد خوانده‌شده"><span id="readingProgressFill"></span></div>
 
   <main class="page-main">
     <div class="container">
       <nav class="breadcrumb" aria-label="مسیر صفحه"><a href="index.html#top">خانه</a><svg class="icon"><use href="#i-chevron"/></svg><a href="blog.html">مجله نورصادق</a><svg class="icon"><use href="#i-chevron"/></svg><span id="articleBreadcrumbTitle">راهنمای خرید</span></nav>
       <div class="article-layout">
-        <article class="article-card">
-          <img class="article-cover" id="articleCover" src="assets/product-storage.jpg" alt="ظروف نگهداری آشپزخانه">
-          <div class="article-content">
-            <div class="article-meta"><strong id="articleCategory">راهنمای خرید</strong><span id="articleReadTime">۵ دقیقه مطالعه</span><span>مجله نورصادق</span></div>
-            <h1 id="articleTitle">راهنمای انتخاب ظروف پلاستیکی باکیفیت</h1>
-            <p class="article-excerpt" id="articleExcerpt">با شناخت نیاز، کیفیت ساخت و جزئیات کاربردی، انتخاب دقیق‌تری برای خانه یا فروشگاه داشته باشید.</p>
-            <div class="article-body" id="articleBody">
-              <p>برای انتخاب ظروف پلاستیکی، فقط به ظاهر یا قیمت نگاه نکنید. نوع استفاده، کیفیت ساخت و جزئیاتی مثل درپوش و شیوهٔ شست‌وشو کمک می‌کند محصولی مناسب‌تر و بادوام‌تر انتخاب کنید.</p>
-              <h2>اول کاربرد را مشخص کنید</h2><p>پیش از خرید، مشخص کنید ظرف را برای نگهداری مواد غذایی، فریزکردن، سرو یا نظم‌دهی می‌خواهید. راهنمای همان محصول را بخوانید.</p>
+        <div class="article-main">
+          <article class="article-card" id="articleCard">
+            <img class="article-cover" id="articleCover" src="assets/product-storage.jpg" alt="ظروف نگهداری آشپزخانه">
+            <div class="article-content">
+              <div class="article-meta"><strong id="articleCategory">راهنمای خرید</strong><span id="articleReadTime">۵ دقیقه مطالعه</span><span>مجله نورصادق</span></div>
+              <h1 id="articleTitle">راهنمای انتخاب ظروف پلاستیکی باکیفیت</h1>
+              <p class="article-excerpt" id="articleExcerpt">با شناخت نیاز، کیفیت ساخت و جزئیات کاربردی، انتخاب دقیق‌تری برای خانه یا فروشگاه داشته باشید.</p>
+              <div class="article-body" id="articleBody">
+                <p>برای انتخاب ظروف پلاستیکی، فقط به ظاهر یا قیمت نگاه نکنید. نوع استفاده، کیفیت ساخت و جزئیاتی مثل درپوش و شیوهٔ شست‌وشو کمک می‌کند محصولی مناسب‌تر و بادوام‌تر انتخاب کنید.</p>
+                <h2>اول کاربرد را مشخص کنید</h2><p>پیش از خرید، مشخص کنید ظرف را برای نگهداری مواد غذایی، فریزکردن، سرو یا نظم‌دهی می‌خواهید. راهنمای همان محصول را بخوانید.</p>
+              </div>
             </div>
-          </div>
-        </article>
-        <aside class="article-sidebar"><h2>بیشتر در مجله</h2><a href="blog-detail.html?slug=buying-guide">راهنمای انتخاب ظروف پلاستیکی باکیفیت</a><a href="blog-detail.html?slug=care-guide">نگهداری بهتر از ظروف پلاستیکی</a><a href="blog-detail.html?slug=wholesale-guide">راهنمای خرید عمده</a><a href="store.html">مشاهده محصولات فروشگاه</a></aside>
+          </article>
+
+          <section class="comments-section" id="articleComments" aria-labelledby="articleCommentsTitle">
+            <div class="comments-heading"><div><span class="section-kicker">گفت‌وگو</span><h2 id="articleCommentsTitle">دیدگاه خوانندگان <span id="articleCommentCount">۰</span></h2></div><a href="#articleCommentForm">ثبت دیدگاه <svg class="icon"><use href="#i-arrow-left"/></svg></a></div>
+            <div class="comments-list" id="articleCommentsList"></div>
+            <div class="comments-empty" id="articleCommentEmpty"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><p>هنوز دیدگاهی ثبت نشده است؛ شما اولین نفر باشید.</p></div>
+            <form class="comment-form" id="articleCommentForm">
+              <h3>دیدگاه خود را بنویسید</h3>
+              <div class="notice comment-form__notice"><svg class="icon"><use href="#i-shield"/></svg><span>این فرم به سامانهٔ نظرات متصل نیست؛ دیدگاه فقط در همین صفحه و همین نوبت نمایش داده می‌شود و برای دیگران ارسال نخواهد شد.</span></div>
+              <div class="form-grid comment-form__fields">
+                <div class="form-field"><label for="commentName">نام نمایشی</label><input id="commentName" name="name" autocomplete="name" maxlength="70" required></div>
+                <div class="form-field form-field--wide"><label for="commentText">متن دیدگاه</label><textarea id="commentText" name="comment" maxlength="1200" required placeholder="نظر یا پرسش خود را بنویسید..."></textarea></div>
+              </div>
+              <button class="button button--light" type="submit">نمایش دیدگاه <svg class="icon"><use href="#i-arrow-left"/></svg></button>
+              <p class="comment-form__status" id="commentFormStatus" role="status" aria-live="polite" hidden></p>
+            </form>
+          </section>
+        </div>
+
+        <aside class="article-sidebar" aria-label="راهنمای مقاله">
+          <section class="article-toc" aria-labelledby="articleTocTitle">
+            <h2 id="articleTocTitle">فهرست مطالب</h2>
+            <nav aria-label="رفتن به بخش مقاله"><ol id="articleTocList"></ol></nav>
+          </section>
+          <section class="article-related"><h2>بیشتر در مجله</h2><a href="blog-detail.html?slug=buying-guide">راهنمای انتخاب ظروف پلاستیکی باکیفیت</a><a href="blog-detail.html?slug=care-guide">نگهداری بهتر از ظروف پلاستیکی</a><a href="blog-detail.html?slug=wholesale-guide">راهنمای خرید عمده</a><a class="article-related__store" href="store.html">مشاهده محصولات فروشگاه <svg class="icon"><use href="#i-arrow-left"/></svg></a></section>
+        </aside>
       </div>
     </div>
   </main>

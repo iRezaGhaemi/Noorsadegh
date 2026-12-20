@@ -15,6 +15,20 @@
     .replace(/ك/g, 'ک')
     .replace(/\s+/g, ' ')
     .trim();
+  const getProductBrandName = (product) => {
+    const brand = product?.brand;
+    if (typeof brand === 'string') return brand.trim();
+    if (brand && typeof brand.name === 'string') return brand.name.trim();
+    return typeof product?.brandName === 'string' ? product.brandName.trim() : '';
+  };
+  const getProductBrandKey = (product) => {
+    const brand = product?.brand;
+    const identifier = product?.brandId || (brand && typeof brand === 'object' ? brand.id || brand.name : brand) || product?.brandName;
+    return normalize(identifier);
+  };
+  const getProductCategories = (product) => Array.isArray(product?.categories)
+    ? product.categories
+    : product?.category ? [product.category] : [];
 
   const toast = $('#toast');
   let toastTimeout;
@@ -71,7 +85,7 @@
   };
 
   const productCardMarkup = (product) => `
-    <article class="product-card" data-product-id="${escapeHTML(product.id)}" data-search="${escapeHTML(`${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType}`)}">
+    <article class="product-card" data-product-id="${escapeHTML(product.id)}" data-search="${escapeHTML(`${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType} ${getProductBrandName(product)}`)}">
       <div class="product-photo">
         <span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(product.badge)}</span>
         <button class="favorite-button" type="button" aria-label="افزودن ${escapeHTML(product.title)} به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
@@ -242,18 +256,116 @@
   const storePage = document.body.dataset.page === 'store';
   const storeFilters = $$('[data-category-filter]');
   const storeSort = $('#storeSort');
+  const storeSearchInput = $('#siteSearch');
+  const brandFilterOptionsRoot = $('#brandFilterOptions');
+  const saleTypeFilterOptionsRoot = $('#saleTypeFilterOptions');
+  const activeFiltersPanel = $('#activeFilters');
+  const activeFilterChips = $('#activeFilterChips');
+  const activeFilterCount = $('#activeFilterCount');
+  const minPriceInput = $('#filterPriceMin');
+  const maxPriceInput = $('#filterPriceMax');
+  const priceFilterError = $('#priceFilterError');
+  const popularOnlyFilter = $('#popularOnly');
   let activeCategory = 'all';
   let searchQuery = '';
+  let minimumPrice = null;
+  let maximumPrice = null;
+  const activeBrands = new Set();
+  const activeSaleTypes = new Set();
   const storeParams = new URLSearchParams(window.location.search);
+  const brandOptions = new Map();
+  catalog.forEach((product) => {
+    const label = getProductBrandName(product);
+    const key = getProductBrandKey(product);
+    if (label && key && !brandOptions.has(key)) brandOptions.set(key, label);
+  });
+  const saleTypeOptions = [...new Set(catalog.map((product) => String(product.saleType || '').trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'fa'));
+  const renderFilterOptions = (root, options, dataName, emptyMessage) => {
+    if (!root) return;
+    root.replaceChildren();
+    if (!options.length) {
+      const message = document.createElement('p');
+      message.className = 'store-filter-empty';
+      message.textContent = emptyMessage;
+      root.append(message);
+      return;
+    }
+    options.forEach((option) => {
+      const key = typeof option === 'string' ? option : option.key;
+      const labelText = typeof option === 'string' ? option : option.label;
+      const label = document.createElement('label');
+      label.className = 'filter-option';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = key;
+      checkbox.setAttribute(`data-filter-${dataName}`, key);
+      const copy = document.createElement('span');
+      copy.textContent = labelText;
+      label.append(checkbox, copy);
+      root.append(label);
+    });
+  };
+  renderFilterOptions(
+    brandFilterOptionsRoot,
+    [...brandOptions].map(([key, label]) => ({ key, label })),
+    'brand',
+    'اطلاعات برند برای محصولات ثبت نشده است. با ثبت برند رسمی در کاتالوگ، گزینه‌های فیلتر در این بخش نمایش داده می‌شوند.'
+  );
+  renderFilterOptions(
+    saleTypeFilterOptionsRoot,
+    saleTypeOptions,
+    'sale-type',
+    'نوع فروش برای محصولی ثبت نشده است.'
+  );
+
+  storeFilters.forEach((button) => {
+    const category = button.dataset.categoryFilter;
+    const countNode = $('.store-category__count', button);
+    if (!countNode) return;
+    const count = category === 'all'
+      ? catalog.length
+      : catalog.filter((product) => getProductCategories(product).includes(category)).length;
+    countNode.textContent = formatNumber(count);
+    button.hidden = category !== 'all' && count === 0;
+  });
+
+  const parsePriceInput = (value) => {
+    const digits = String(value ?? '')
+      .replace(/[۰-۹٠-٩]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) >= 0 ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) : '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+      .replace(/[\s٬,،]/g, '');
+    if (!digits) return null;
+    if (!/^\d+$/.test(digits)) return Number.NaN;
+    const parsed = Number(digits);
+    return Number.isSafeInteger(parsed) ? parsed : Number.NaN;
+  };
+  const readPriceParam = (name) => {
+    const value = storeParams.get(name);
+    const parsed = parsePriceInput(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
   if (storePage) {
     const requestedCategory = storeParams.get('category') || 'all';
-    if (requestedCategory === 'popular') storeSort && (storeSort.value = 'popular');
+    if (requestedCategory === 'popular' && storeSort) storeSort.value = 'popular';
     if (storeFilters.some((button) => button.dataset.categoryFilter === requestedCategory)) activeCategory = requestedCategory;
     searchQuery = storeParams.get('q') || '';
-    const searchInput = $('#siteSearch');
-    if (searchInput) searchInput.value = searchQuery;
+    if (storeSearchInput) storeSearchInput.value = searchQuery;
     const requestedSort = storeParams.get('sort');
     if (requestedSort && storeSort && [...storeSort.options].some((option) => option.value === requestedSort)) storeSort.value = requestedSort;
+
+    minimumPrice = readPriceParam('minPrice');
+    maximumPrice = readPriceParam('maxPrice');
+    if (minimumPrice !== null && maximumPrice !== null && minimumPrice > maximumPrice) {
+      minimumPrice = null;
+      maximumPrice = null;
+    }
+    if (minPriceInput && minimumPrice !== null) minPriceInput.value = String(minimumPrice);
+    if (maxPriceInput && maximumPrice !== null) maxPriceInput.value = String(maximumPrice);
+    storeParams.getAll('brand').forEach((key) => { if (brandOptions.has(normalize(key))) activeBrands.add(normalize(key)); });
+    storeParams.getAll('saleType').forEach((type) => { if (saleTypeOptions.includes(type)) activeSaleTypes.add(type); });
+    if (popularOnlyFilter) popularOnlyFilter.checked = ['1', 'true'].includes((storeParams.get('popular') || '').toLowerCase());
+    brandFilterOptionsRoot?.querySelectorAll('[data-filter-brand]').forEach((input) => { input.checked = activeBrands.has(input.value); });
+    saleTypeFilterOptionsRoot?.querySelectorAll('[data-filter-sale-type]').forEach((input) => { input.checked = activeSaleTypes.has(input.value); });
   }
 
   const sortStoreGrid = () => {
@@ -267,7 +379,7 @@
       if (sort === 'price-asc') return pa.price - pb.price;
       if (sort === 'price-desc') return pb.price - pa.price;
       if (sort === 'name') return pa.title.localeCompare(pb.title, 'fa');
-      return pb.popularity - pa.popularity;
+      return (pb.popularity || 0) - (pa.popularity || 0);
     }).forEach((card) => storeGrid.append(card));
   };
 
@@ -280,8 +392,44 @@
     else params.delete('q');
     if (storeSort?.value && storeSort.value !== 'popular') params.set('sort', storeSort.value);
     else params.delete('sort');
+    if (minimumPrice !== null) params.set('minPrice', String(minimumPrice));
+    else params.delete('minPrice');
+    if (maximumPrice !== null) params.set('maxPrice', String(maximumPrice));
+    else params.delete('maxPrice');
+    params.delete('brand');
+    activeBrands.forEach((brand) => params.append('brand', brand));
+    params.delete('saleType');
+    activeSaleTypes.forEach((saleType) => params.append('saleType', saleType));
+    if (popularOnlyFilter?.checked) params.set('popular', '1');
+    else params.delete('popular');
     const query = params.toString();
     window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+  };
+
+  const renderActiveFilters = () => {
+    if (!storePage || !activeFiltersPanel || !activeFilterChips) return;
+    const chips = [];
+    const addChip = (label, filter, value = null) => {
+      const valueAttribute = value === null ? '' : ` data-filter-value="${escapeHTML(value)}"`;
+      chips.push(`<button class="store-filter-chip" type="button" data-remove-filter="${filter}"${valueAttribute}><span>${escapeHTML(label)}</span><span class="store-filter-chip__remove" aria-hidden="true">×</span></button>`);
+    };
+    if (activeCategory !== 'all') {
+      const categoryLabel = storeFilters.find((button) => button.dataset.categoryFilter === activeCategory)?.querySelector('span')?.textContent?.trim();
+      addChip(categoryLabel || activeCategory, 'category');
+    }
+    if (searchQuery.trim()) addChip(`جست‌وجو: ${searchQuery.trim().slice(0, 28)}${searchQuery.trim().length > 28 ? '…' : ''}`, 'query');
+    activeBrands.forEach((key) => addChip(brandOptions.get(key) || key, 'brand', key));
+    activeSaleTypes.forEach((type) => addChip(type, 'sale-type', type));
+    if (minimumPrice !== null || maximumPrice !== null) {
+      const range = minimumPrice !== null && maximumPrice !== null
+        ? `${formatNumber(minimumPrice)} تا ${formatNumber(maximumPrice)} تومان`
+        : minimumPrice !== null ? `از ${formatNumber(minimumPrice)} تومان` : `تا ${formatNumber(maximumPrice)} تومان`;
+      addChip(`قیمت: ${range}`, 'price');
+    }
+    if (popularOnlyFilter?.checked) addChip('فقط پرفروش‌ها', 'popular');
+    activeFilterChips.innerHTML = chips.join('');
+    if (activeFilterCount) activeFilterCount.textContent = formatNumber(chips.length);
+    activeFiltersPanel.hidden = chips.length === 0;
   };
 
   const applyProductFilters = (shouldScroll = false) => {
@@ -290,17 +438,21 @@
     let firstVisible = null;
     productCards.forEach((card) => {
       const product = productsById.get(card.dataset.productId);
-      const searchText = normalize(`${card.dataset.search || ''} ${card.textContent || ''}`);
-      const matchesCategory = activeCategory === 'all' || (product?.categories || []).includes(activeCategory);
+      const searchText = normalize(`${card.dataset.search || ''} ${card.textContent || ''} ${getProductBrandName(product)}`);
+      const matchesCategory = activeCategory === 'all' || getProductCategories(product).includes(activeCategory);
       const matchesQuery = !query || searchText.includes(query);
-      const visible = matchesCategory && matchesQuery;
+      const matchesBrand = !activeBrands.size || activeBrands.has(getProductBrandKey(product));
+      const matchesSaleType = !activeSaleTypes.size || activeSaleTypes.has(String(product?.saleType || '').trim());
+      const matchesPrice = !storePage || ((minimumPrice === null || Number(product?.price) >= minimumPrice) && (maximumPrice === null || Number(product?.price) <= maximumPrice));
+      const matchesPopularity = !storePage || !popularOnlyFilter?.checked || Boolean(product?.isPopular || product?.badge === 'پرفروش');
+      const visible = matchesCategory && matchesQuery && matchesBrand && matchesSaleType && matchesPrice && matchesPopularity;
       card.classList.toggle('is-hidden', !visible);
       if (visible) {
         visibleCount += 1;
         firstVisible ||= card;
       }
     });
-    const filtersActive = activeCategory !== 'all' || Boolean(query);
+    const filtersActive = activeCategory !== 'all' || Boolean(query) || (storePage && (activeBrands.size > 0 || activeSaleTypes.size > 0 || minimumPrice !== null || maximumPrice !== null || Boolean(popularOnlyFilter?.checked)));
     productShelves.forEach((shelf) => {
       const hasVisibleCard = Boolean($('.product-card:not(.is-hidden)', shelf));
       shelf.classList.toggle('is-search-empty', filtersActive && !hasVisibleCard);
@@ -311,6 +463,7 @@
     if (storeEmpty) storeEmpty.hidden = visibleCount > 0;
     const resultCount = $('#storeResultCount');
     if (resultCount) resultCount.textContent = formatNumber(visibleCount);
+    renderActiveFilters();
     if (shouldScroll) {
       const target = visibleCount ? firstVisible : storeEmpty || homeEmpty;
       target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
@@ -334,15 +487,114 @@
     updateStoreUrl();
     applyProductFilters();
   });
-  $('#storeClearFilters')?.addEventListener('click', () => {
-    activeCategory = 'all';
+  brandFilterOptionsRoot?.addEventListener('change', (event) => {
+    const input = event.target.closest('[data-filter-brand]');
+    if (!input) return;
+    if (input.checked) activeBrands.add(input.value);
+    else activeBrands.delete(input.value);
+    updateStoreUrl();
+    applyProductFilters();
+  });
+  saleTypeFilterOptionsRoot?.addEventListener('change', (event) => {
+    const input = event.target.closest('[data-filter-sale-type]');
+    if (!input) return;
+    if (input.checked) activeSaleTypes.add(input.value);
+    else activeSaleTypes.delete(input.value);
+    updateStoreUrl();
+    applyProductFilters();
+  });
+  const applyPriceRange = () => {
+    const minimum = parsePriceInput(minPriceInput?.value);
+    const maximum = parsePriceInput(maxPriceInput?.value);
+    if (Number.isNaN(minimum) || Number.isNaN(maximum)) {
+      if (priceFilterError) {
+        priceFilterError.textContent = 'لطفاً قیمت را با رقم وارد کنید.';
+        priceFilterError.hidden = false;
+      }
+      return;
+    }
+    if (minimum !== null && maximum !== null && minimum > maximum) {
+      if (priceFilterError) {
+        priceFilterError.textContent = 'حداقل قیمت نمی‌تواند بیشتر از حداکثر قیمت باشد.';
+        priceFilterError.hidden = false;
+      }
+      return;
+    }
+    minimumPrice = minimum;
+    maximumPrice = maximum;
+    if (priceFilterError) priceFilterError.hidden = true;
+    updateStoreUrl();
+    applyProductFilters();
+  };
+  $('#applyPriceFilter')?.addEventListener('click', applyPriceRange);
+  [minPriceInput, maxPriceInput].forEach((input) => {
+    input?.addEventListener('input', () => { if (priceFilterError) priceFilterError.hidden = true; });
+    input?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyPriceRange();
+      }
+    });
+  });
+  popularOnlyFilter?.addEventListener('change', () => {
+    updateStoreUrl();
+    applyProductFilters();
+  });
+  const clearStoreFilters = () => {
+    activeBrands.clear();
+    activeSaleTypes.clear();
+    minimumPrice = null;
+    maximumPrice = null;
     searchQuery = '';
-    if ($('#siteSearch')) $('#siteSearch').value = '';
+    if (storeSearchInput) storeSearchInput.value = '';
+    if (minPriceInput) minPriceInput.value = '';
+    if (maxPriceInput) maxPriceInput.value = '';
+    if (priceFilterError) priceFilterError.hidden = true;
+    if (popularOnlyFilter) popularOnlyFilter.checked = false;
+    brandFilterOptionsRoot?.querySelectorAll('[data-filter-brand]').forEach((input) => { input.checked = false; });
+    saleTypeFilterOptionsRoot?.querySelectorAll('[data-filter-sale-type]').forEach((input) => { input.checked = false; });
     if (storeSort) storeSort.value = 'popular';
     sortStoreGrid();
-    setStoreCategory('all');
+    setStoreCategory('all', false);
+    updateStoreUrl();
     showToast('همه محصولات نمایش داده شدند.');
+  };
+  $('#storeClearFilters')?.addEventListener('click', clearStoreFilters);
+  $('#storeEmptyClearFilters')?.addEventListener('click', clearStoreFilters);
+  activeFilterChips?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove-filter]');
+    if (!button) return;
+    const filter = button.dataset.removeFilter;
+    if (filter === 'category') setStoreCategory('all', false);
+    if (filter === 'query') {
+      searchQuery = '';
+      if (storeSearchInput) storeSearchInput.value = '';
+    }
+    if (filter === 'brand') {
+      activeBrands.delete(button.dataset.filterValue);
+      const checkbox = [...(brandFilterOptionsRoot?.querySelectorAll('[data-filter-brand]') || [])].find((input) => input.value === button.dataset.filterValue);
+      if (checkbox) checkbox.checked = false;
+    }
+    if (filter === 'sale-type') {
+      activeSaleTypes.delete(button.dataset.filterValue);
+      const checkbox = [...(saleTypeFilterOptionsRoot?.querySelectorAll('[data-filter-sale-type]') || [])].find((input) => input.value === button.dataset.filterValue);
+      if (checkbox) checkbox.checked = false;
+    }
+    if (filter === 'price') {
+      minimumPrice = null;
+      maximumPrice = null;
+      if (minPriceInput) minPriceInput.value = '';
+      if (maxPriceInput) maxPriceInput.value = '';
+    }
+    if (filter === 'popular' && popularOnlyFilter) popularOnlyFilter.checked = false;
+    updateStoreUrl();
+    applyProductFilters();
   });
+  if (storePage) {
+    setStoreCategory(activeCategory, false);
+    sortStoreGrid();
+    applyProductFilters();
+  }
 
   const searchForm = $('#searchForm');
   const searchInput = $('#siteSearch');
@@ -564,7 +816,130 @@
       paragraph.textContent = section.body;
       articleRoot.append(heading, paragraph);
     });
+
+    const tocList = $('#articleTocList');
+    const headings = $$('h2', articleRoot);
+    if (tocList) {
+      tocList.replaceChildren();
+      headings.forEach((heading, index) => {
+        heading.id = `article-section-${index + 1}`;
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${heading.id}`;
+        link.textContent = heading.textContent;
+        item.append(link);
+        tocList.append(item);
+      });
+      const tocSection = tocList.closest('.article-toc');
+      if (tocSection) tocSection.hidden = headings.length === 0;
+    }
   }
+
+  const readingProgress = $('#readingProgress');
+  const readingProgressFill = $('#readingProgressFill');
+  const articleCard = $('#articleCard');
+  if (readingProgress && readingProgressFill && articleCard) {
+    let progressFrame = 0;
+    const updateReadingProgress = () => {
+      progressFrame = 0;
+      const articleTop = articleCard.getBoundingClientRect().top + window.scrollY;
+      const scrollableArticleHeight = Math.max(1, articleCard.offsetHeight - window.innerHeight);
+      const percent = Math.max(0, Math.min(100, Math.round(((window.scrollY - articleTop) / scrollableArticleHeight) * 100)));
+      readingProgressFill.style.width = `${percent}%`;
+      readingProgress.setAttribute('aria-valuenow', String(percent));
+      readingProgress.setAttribute('aria-valuetext', `${formatNumber(percent)} درصد خوانده‌شده`);
+    };
+    const scheduleProgressUpdate = () => {
+      if (progressFrame) return;
+      const requestFrame = window.requestAnimationFrame || ((callback) => window.setTimeout(callback, 16));
+      progressFrame = requestFrame(updateReadingProgress);
+    };
+    window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+    window.addEventListener('resize', scheduleProgressUpdate, { passive: true });
+    updateReadingProgress();
+  }
+
+  const commentsForm = $('#articleCommentForm');
+  const commentsList = $('#articleCommentsList');
+  const commentsEmpty = $('#articleCommentEmpty');
+  const commentsCount = $('#articleCommentCount');
+  const updateCommentCount = () => {
+    const count = commentsList?.children.length || 0;
+    if (commentsCount) commentsCount.textContent = formatNumber(count);
+    if (commentsEmpty) commentsEmpty.hidden = count > 0;
+  };
+  commentsForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!commentsForm.checkValidity()) {
+      commentsForm.reportValidity();
+      return;
+    }
+    const nameInput = $('#commentName');
+    const textInput = $('#commentText');
+    const status = $('#commentFormStatus');
+    const name = nameInput?.value.trim() || '';
+    const body = textInput?.value.trim() || '';
+    if (!name || !body) {
+      if (status) {
+        status.textContent = 'نام و متن دیدگاه را وارد کنید.';
+        status.hidden = false;
+      }
+      return;
+    }
+    const comment = document.createElement('article');
+    comment.className = 'article-comment';
+    const avatar = document.createElement('span');
+    avatar.className = 'article-comment__avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = [...name][0] || '؟';
+    const content = document.createElement('div');
+    content.className = 'article-comment__content';
+    const heading = document.createElement('div');
+    heading.className = 'article-comment__meta';
+    const author = document.createElement('strong');
+    author.textContent = name;
+    const date = document.createElement('time');
+    const postedAt = new Date();
+    date.dateTime = postedAt.toISOString();
+    date.textContent = postedAt.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
+    const commentText = document.createElement('p');
+    commentText.textContent = body;
+    heading.append(author, date);
+    content.append(heading, commentText);
+    comment.append(avatar, content);
+    commentsList?.append(comment);
+    updateCommentCount();
+    if (status) {
+      status.textContent = 'دیدگاه به‌صورت محلی و فقط در همین صفحه نمایش داده شد؛ چیزی به سرور ارسال یا ذخیره نشد.';
+      status.hidden = false;
+    }
+    commentsForm.reset();
+  });
+  updateCommentCount();
+
+  const loginForm = $('#loginForm');
+  loginForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!loginForm.checkValidity()) {
+      loginForm.reportValidity();
+      return;
+    }
+    const status = $('#loginStatus');
+    if (status) {
+      status.textContent = 'ورود در این نسخه فعال نیست؛ اطلاعات شما ارسال یا ذخیره نشد. برای ساخت حساب یا بازیابی دسترسی با پشتیبانی نورصادق تماس بگیرید.';
+      status.hidden = false;
+    }
+  });
+  const loginPassword = $('#loginPassword');
+  const toggleLoginPassword = $('#toggleLoginPassword');
+  toggleLoginPassword?.addEventListener('click', () => {
+    if (!loginPassword) return;
+    const shouldReveal = loginPassword.type === 'password';
+    loginPassword.type = shouldReveal ? 'text' : 'password';
+    toggleLoginPassword.textContent = shouldReveal ? 'پنهان' : 'نمایش';
+    toggleLoginPassword.setAttribute('aria-pressed', String(shouldReveal));
+    toggleLoginPassword.setAttribute('aria-label', shouldReveal ? 'پنهان‌کردن رمز عبور' : 'نمایش رمز عبور');
+  });
 
   $('#contactForm')?.addEventListener('submit', (event) => {
     event.preventDefault();
