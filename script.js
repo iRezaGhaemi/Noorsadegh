@@ -1,6 +1,13 @@
 (() => {
   const menuToggle = document.querySelector('.menu-toggle');
   const mainNav = document.querySelector('#mainNav');
+  const megaMenuRoot = mainNav?.querySelector('[data-mega-root]');
+  const megaMenuTrigger = megaMenuRoot?.querySelector('.mega-menu__trigger');
+  const setMegaMenuOpen = (isOpen) => {
+    if (!megaMenuRoot || !megaMenuTrigger) return;
+    megaMenuRoot.classList.toggle('is-open', isOpen);
+    megaMenuTrigger.setAttribute('aria-expanded', String(isOpen));
+  };
   const cartCount = document.querySelector('#cartCount');
   const toast = document.querySelector('#toast');
   const searchForm = document.querySelector('#searchForm');
@@ -95,6 +102,37 @@
     syncAutoplay();
   }
 
+  if (megaMenuRoot && megaMenuTrigger) {
+    const pointerCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    megaMenuTrigger.addEventListener('click', (event) => {
+      const keyboardActivation = event.detail === 0;
+      if (pointerCanHover() && !keyboardActivation) {
+        setMegaMenuOpen(true);
+        return;
+      }
+      setMegaMenuOpen(!megaMenuRoot.classList.contains('is-open'));
+    });
+    megaMenuRoot.addEventListener('pointerenter', () => {
+      if (pointerCanHover()) setMegaMenuOpen(true);
+    });
+    megaMenuRoot.addEventListener('pointerleave', () => {
+      if (pointerCanHover() && !megaMenuRoot.contains(document.activeElement)) setMegaMenuOpen(false);
+    });
+    megaMenuRoot.addEventListener('focusout', (event) => {
+      if (!megaMenuRoot.contains(event.relatedTarget) && !megaMenuRoot.matches(':hover')) setMegaMenuOpen(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (!megaMenuRoot.contains(event.target)) setMegaMenuOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && megaMenuRoot.classList.contains('is-open')) {
+        setMegaMenuOpen(false);
+        megaMenuTrigger.focus();
+      }
+    });
+  }
+
   const normalize = (value) => value
     .toLocaleLowerCase('fa-IR')
     .replace(/[يى]/g, 'ی')
@@ -113,6 +151,7 @@
   if (menuToggle && mainNav) {
     menuToggle.addEventListener('click', () => {
       const isOpen = mainNav.classList.toggle('is-open');
+      if (!isOpen) setMegaMenuOpen(false);
       menuToggle.setAttribute('aria-expanded', String(isOpen));
       menuToggle.setAttribute('aria-label', isOpen ? 'بستن منو' : 'باز کردن منو');
       const use = menuToggle.querySelector('use');
@@ -121,6 +160,7 @@
 
     mainNav.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
+        setMegaMenuOpen(false);
         mainNav.classList.remove('is-open');
         menuToggle.setAttribute('aria-expanded', 'false');
         menuToggle.setAttribute('aria-label', 'باز کردن منو');
@@ -244,13 +284,6 @@
     filterProducts('');
     document.querySelector('#best-sellers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     showToast('همه محصولات نمایش داده شدند.');
-  });
-
-  const orderFile = document.querySelector('#orderFile');
-  document.querySelector('#uploadTrigger')?.addEventListener('click', () => orderFile?.click());
-  orderFile?.addEventListener('change', () => {
-    const file = orderFile.files?.[0];
-    if (file) showToast(`فایل «${file.name}» انتخاب شد. برای ثبت نهایی با ما تماس بگیرید.`);
   });
 
   document.querySelector('#newsletterForm')?.addEventListener('submit', (event) => {
