@@ -65,10 +65,14 @@
 
         <section class="store-results" aria-label="فهرست محصولات">
           <div class="store-toolbar">
-            <div class="store-toolbar__count" aria-live="polite"><strong id="storeResultCount">۸</strong> محصول</div>
-            <label for="storeSort">مرتب‌سازی
-              <select id="storeSort"><option value="popular">پیشنهاد نورصادق</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="name">نام کالا</option></select>
+            <label class="store-sort-control" for="storeSort">
+              <span class="store-sort-control__label">مرتب‌سازی</span>
+              <span class="store-sort-control__select-wrap">
+                <select id="storeSort" aria-label="مرتب‌سازی محصولات"><option value="popular">پیشنهاد نورصادق</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="name">نام کالا</option></select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+              </span>
             </label>
+            <div class="store-toolbar__count" aria-live="polite"><strong id="storeResultCount">۸</strong> محصول</div>
           </div>
           <section class="product-shelf store-shelf" id="store-shelf" aria-label="محصولات فروشگاه">
             <div class="product-grid store-grid" data-store-grid></div>
