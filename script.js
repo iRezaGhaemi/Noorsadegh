@@ -1,110 +1,422 @@
 (() => {
-  const menuToggle = document.querySelector('.menu-toggle');
-  const mainNav = document.querySelector('#mainNav');
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const catalog = Array.isArray(window.NOORSADEGH_PRODUCTS) ? window.NOORSADEGH_PRODUCTS : [];
+  const productsById = new Map(catalog.map((product) => [product.id, product]));
+  const numberFormat = new Intl.NumberFormat('fa-IR');
+  const formatNumber = (value) => numberFormat.format(Math.max(0, Number(value) || 0));
+  const formatPrice = (value) => `${formatNumber(value)} تومان`;
+  const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const normalize = (value) => String(value ?? '')
+    .toLocaleLowerCase('fa-IR')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const toast = $('#toast');
+  let toastTimeout;
+  const showToast = (message) => {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    window.clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => toast.classList.remove('is-visible'), 2800);
+  };
+
+  const storageKey = 'noorsadegh.cart.v1';
+  let storage = null;
+  try { storage = window.localStorage; } catch { storage = null; }
+  const readCart = () => {
+    if (!storage) return [];
+    try {
+      const raw = JSON.parse(storage.getItem(storageKey) || '[]');
+      if (!Array.isArray(raw)) return [];
+      const merged = new Map();
+      raw.forEach((line) => {
+        const product = productsById.get(String(line?.id || ''));
+        const quantity = Math.min(999, Math.floor(Number(line?.quantity) || 0));
+        if (product && quantity > 0) merged.set(product.id, Math.min(999, (merged.get(product.id) || 0) + quantity));
+      });
+      return [...merged].map(([id, quantity]) => ({ id, quantity }));
+    } catch {
+      return [];
+    }
+  };
+  let cart = readCart();
+  const cartQuantity = () => cart.reduce((total, line) => total + line.quantity, 0);
+  const cartSubtotal = () => cart.reduce((total, line) => {
+    const product = productsById.get(line.id);
+    return total + (product ? product.price * line.quantity : 0);
+  }, 0);
+  const getCartQuantity = (id) => cart.find((line) => line.id === id)?.quantity || 0;
+  const saveCart = () => {
+    if (storage) {
+      try { storage.setItem(storageKey, JSON.stringify(cart)); } catch { /* Keep the in-memory cart usable when storage is blocked. */ }
+    }
+    syncCartBadge();
+    syncProductCards();
+    renderCartPage();
+    renderCheckoutPage();
+  };
+
+  const syncCartBadge = () => {
+    const count = cartQuantity();
+    const badge = $('#cartCount');
+    if (badge) badge.textContent = formatNumber(count);
+    const cartLink = $('.cart-button');
+    cartLink?.setAttribute('aria-label', `سبد خرید، ${formatNumber(count)} کالا`);
+  };
+
+  const productCardMarkup = (product) => `
+    <article class="product-card" data-product-id="${escapeHTML(product.id)}" data-search="${escapeHTML(`${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType}`)}">
+      <div class="product-photo">
+        <span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(product.badge)}</span>
+        <button class="favorite-button" type="button" aria-label="افزودن ${escapeHTML(product.title)} به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
+        <img class="product-card-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy" decoding="async">
+      </div>
+      <div class="product-content">
+        <div class="product-meta"><span>کد محصول: ${escapeHTML(product.id)}</span><span class="stock"><i></i> موجود</span></div>
+        <h3>${escapeHTML(product.title)}</h3>
+        <p class="product-note">${escapeHTML(product.description)}</p>
+        <div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">${escapeHTML(product.saleType)}</span></div>
+        <div class="product-price"><small>قیمت همکاری از</small><strong>${formatNumber(product.price)} <small>تومان</small></strong></div>
+        <button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button>
+      </div>
+    </article>`;
+
+  const storeGrid = $('[data-store-grid]');
+  if (storeGrid) storeGrid.innerHTML = catalog.map(productCardMarkup).join('');
+  const productCards = $$('.product-card');
+  const productShelves = $$('.product-shelf');
+  const productControls = [];
+
+  const updateProductControl = (control, quantity) => {
+    control.card.dataset.cartQuantity = String(quantity);
+    control.quantityOutput.textContent = formatNumber(quantity);
+    control.addButton.hidden = quantity > 0;
+    control.quantityControl.hidden = quantity === 0;
+    control.card.classList.toggle('has-cart-quantity', quantity > 0);
+  };
+  const syncProductCards = () => productControls.forEach((control) => updateProductControl(control, getCartQuantity(control.product.id)));
+  const setCartQuantity = (id, nextQuantity) => {
+    if (!productsById.has(id)) return;
+    const quantity = Math.max(0, Math.min(999, Math.floor(Number(nextQuantity) || 0)));
+    cart = cart.filter((line) => line.id !== id);
+    if (quantity > 0) cart.push({ id, quantity });
+    saveCart();
+  };
+
+  productCards.forEach((card) => {
+    const product = productsById.get(card.dataset.productId);
+    const addButton = $('.add-to-cart', card);
+    if (!product || !addButton) return;
+    card.dataset.search ||= `${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType}`;
+
+    const quantityControl = document.createElement('div');
+    quantityControl.className = 'product-quantity-control';
+    quantityControl.hidden = true;
+    quantityControl.setAttribute('role', 'group');
+    quantityControl.setAttribute('aria-label', `تغییر تعداد ${product.title}`);
+    quantityControl.innerHTML = `
+      <button class="product-quantity-control__button product-quantity-control__button--increase" type="button" data-quantity-increase aria-label="افزایش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <output class="product-quantity-control__value" data-quantity-output aria-live="polite" aria-atomic="true">۰</output>
+      <button class="product-quantity-control__button product-quantity-control__button--decrease" type="button" data-quantity-decrease aria-label="کاهش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>`;
+    addButton.insertAdjacentElement('afterend', quantityControl);
+
+    const quantityOutput = $('[data-quantity-output]', quantityControl);
+    const control = { card, product, addButton, quantityControl, quantityOutput };
+    productControls.push(control);
+    addButton.setAttribute('aria-label', `افزودن ${product.title} به سبد خرید`);
+    addButton.addEventListener('click', () => {
+      if (getCartQuantity(product.id) === 0) {
+        setCartQuantity(product.id, 1);
+        showToast(`«${product.title}» به سبد خرید اضافه شد.`);
+      }
+    });
+    $('[data-quantity-increase]', quantityControl)?.addEventListener('click', () => setCartQuantity(product.id, getCartQuantity(product.id) + 1));
+    $('[data-quantity-decrease]', quantityControl)?.addEventListener('click', () => {
+      const next = getCartQuantity(product.id) - 1;
+      setCartQuantity(product.id, next);
+      if (next === 0) showToast(`«${product.title}» از سبد خرید حذف شد.`);
+    });
+    updateProductControl(control, getCartQuantity(product.id));
+  });
+
+  const renderCartPage = () => {
+    const root = $('#cartItems');
+    if (!root) return;
+    root.replaceChildren();
+    const isEmpty = cart.length === 0;
+    const emptyState = $('#cartEmpty');
+    const layout = $('#cartLayout');
+    if (emptyState) emptyState.hidden = !isEmpty;
+    if (layout) layout.classList.toggle('is-empty', isEmpty);
+    root.hidden = isEmpty;
+
+    cart.forEach((line) => {
+      const product = productsById.get(line.id);
+      if (!product) return;
+      const row = document.createElement('article');
+      row.className = 'cart-item';
+      row.innerHTML = `
+        <img class="cart-item__image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy">
+        <div class="cart-item__details"><span class="cart-item__sku">کد محصول: ${escapeHTML(product.id)}</span><h2>${escapeHTML(product.title)}</h2><p>نوع فروش: ${escapeHTML(product.saleType)}</p><strong class="cart-item__price">${formatPrice(product.price)}</strong></div>
+        <div class="cart-item__actions"><div class="cart-stepper" role="group" aria-label="تعداد ${escapeHTML(product.title)}"><button type="button" data-cart-action="decrease" data-product-id="${escapeHTML(product.id)}" aria-label="کاهش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite">${formatNumber(line.quantity)}</output><button type="button" data-cart-action="increase" data-product-id="${escapeHTML(product.id)}" aria-label="افزایش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><button class="cart-remove" type="button" data-cart-action="remove" data-product-id="${escapeHTML(product.id)}">حذف کالا</button><strong class="cart-item__price">${formatPrice(product.price * line.quantity)}</strong></div>`;
+      root.append(row);
+    });
+
+    const count = cartQuantity();
+    const subtotal = formatPrice(cartSubtotal());
+    const summaryCount = $('#cartSummaryCount');
+    if (summaryCount) summaryCount.textContent = formatNumber(count);
+    const subtotalNode = $('#cartSubtotal');
+    const totalNode = $('#cartTotal');
+    if (subtotalNode) subtotalNode.textContent = subtotal;
+    if (totalNode) totalNode.textContent = subtotal;
+    const checkoutLink = $('#checkoutLink');
+    if (checkoutLink) {
+      checkoutLink.href = isEmpty ? 'store.html' : 'checkout.html';
+      checkoutLink.setAttribute('aria-label', isEmpty ? 'رفتن به فروشگاه و انتخاب کالا' : 'ادامه به ثبت سفارش');
+      checkoutLink.innerHTML = isEmpty ? 'انتخاب محصولات <svg class="icon"><use href="#i-arrow-left"/></svg>' : 'ادامه به ثبت سفارش <svg class="icon"><use href="#i-arrow-left"/></svg>';
+    }
+    const clearButton = $('#clearCartButton');
+    if (clearButton) clearButton.hidden = isEmpty;
+  };
+
+  $('#cartItems')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-cart-action]');
+    if (!button) return;
+    const id = button.dataset.productId;
+    const current = getCartQuantity(id);
+    if (button.dataset.cartAction === 'increase') setCartQuantity(id, current + 1);
+    if (button.dataset.cartAction === 'decrease') setCartQuantity(id, current - 1);
+    if (button.dataset.cartAction === 'remove') setCartQuantity(id, 0);
+  });
+  $('#clearCartButton')?.addEventListener('click', () => {
+    cart = [];
+    saveCart();
+    showToast('سبد خرید خالی شد.');
+  });
+
+  const renderCheckoutPage = () => {
+    const checkoutContent = $('#checkoutContent');
+    if (!checkoutContent) return;
+    const isEmpty = cart.length === 0;
+    checkoutContent.hidden = isEmpty;
+    const emptyState = $('#checkoutEmpty');
+    if (emptyState) emptyState.hidden = !isEmpty;
+    const root = $('#checkoutItems');
+    if (!root) return;
+    root.replaceChildren();
+    cart.forEach((line) => {
+      const product = productsById.get(line.id);
+      if (!product) return;
+      const row = document.createElement('div');
+      row.className = 'checkout-summary__item';
+      row.innerHTML = `<span>${escapeHTML(product.title)} × ${formatNumber(line.quantity)}</span><strong>${formatPrice(product.price * line.quantity)}</strong>`;
+      root.append(row);
+    });
+    const subtotal = formatPrice(cartSubtotal());
+    const subtotalNode = $('#checkoutSubtotal');
+    const totalNode = $('#checkoutTotal');
+    if (subtotalNode) subtotalNode.textContent = subtotal;
+    if (totalNode) totalNode.textContent = subtotal;
+  };
+  $('#checkoutForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const feedback = $('#checkoutFeedback');
+    if (feedback) {
+      feedback.textContent = 'اطلاعات فرم در این پیش‌نمایش به سرور ارسال نمی‌شود و سفارشی ثبت نشده است. برای نهایی‌کردن خرید با پشتیبانی نورصادق تماس بگیرید.';
+      feedback.hidden = false;
+    }
+  });
+
+  const storePage = document.body.dataset.page === 'store';
+  const storeFilters = $$('[data-category-filter]');
+  const storeSort = $('#storeSort');
+  let activeCategory = 'all';
+  let searchQuery = '';
+  const storeParams = new URLSearchParams(window.location.search);
+  if (storePage) {
+    const requestedCategory = storeParams.get('category') || 'all';
+    if (requestedCategory === 'popular') storeSort && (storeSort.value = 'popular');
+    if (storeFilters.some((button) => button.dataset.categoryFilter === requestedCategory)) activeCategory = requestedCategory;
+    searchQuery = storeParams.get('q') || '';
+    const searchInput = $('#siteSearch');
+    if (searchInput) searchInput.value = searchQuery;
+    const requestedSort = storeParams.get('sort');
+    if (requestedSort && storeSort && [...storeSort.options].some((option) => option.value === requestedSort)) storeSort.value = requestedSort;
+  }
+
+  const sortStoreGrid = () => {
+    if (!storeGrid || !storeSort) return;
+    const cards = $$('.product-card', storeGrid);
+    const sort = storeSort.value;
+    cards.sort((a, b) => {
+      const pa = productsById.get(a.dataset.productId);
+      const pb = productsById.get(b.dataset.productId);
+      if (!pa || !pb) return 0;
+      if (sort === 'price-asc') return pa.price - pb.price;
+      if (sort === 'price-desc') return pb.price - pa.price;
+      if (sort === 'name') return pa.title.localeCompare(pb.title, 'fa');
+      return pb.popularity - pa.popularity;
+    }).forEach((card) => storeGrid.append(card));
+  };
+
+  const updateStoreUrl = () => {
+    if (!storePage || !window.history?.replaceState) return;
+    const params = new URLSearchParams(window.location.search);
+    if (activeCategory === 'all') params.delete('category');
+    else params.set('category', activeCategory);
+    if (searchQuery) params.set('q', searchQuery);
+    else params.delete('q');
+    if (storeSort?.value && storeSort.value !== 'popular') params.set('sort', storeSort.value);
+    else params.delete('sort');
+    const query = params.toString();
+    window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+  };
+
+  const applyProductFilters = (shouldScroll = false) => {
+    const query = normalize(searchQuery);
+    let visibleCount = 0;
+    let firstVisible = null;
+    productCards.forEach((card) => {
+      const product = productsById.get(card.dataset.productId);
+      const searchText = normalize(`${card.dataset.search || ''} ${card.textContent || ''}`);
+      const matchesCategory = activeCategory === 'all' || (product?.categories || []).includes(activeCategory);
+      const matchesQuery = !query || searchText.includes(query);
+      const visible = matchesCategory && matchesQuery;
+      card.classList.toggle('is-hidden', !visible);
+      if (visible) {
+        visibleCount += 1;
+        firstVisible ||= card;
+      }
+    });
+    const filtersActive = activeCategory !== 'all' || Boolean(query);
+    productShelves.forEach((shelf) => {
+      const hasVisibleCard = Boolean($('.product-card:not(.is-hidden)', shelf));
+      shelf.classList.toggle('is-search-empty', filtersActive && !hasVisibleCard);
+    });
+    const homeEmpty = $('#searchEmpty');
+    if (homeEmpty) homeEmpty.hidden = !query || visibleCount > 0;
+    const storeEmpty = $('#storeEmpty');
+    if (storeEmpty) storeEmpty.hidden = visibleCount > 0;
+    const resultCount = $('#storeResultCount');
+    if (resultCount) resultCount.textContent = formatNumber(visibleCount);
+    if (shouldScroll) {
+      const target = visibleCount ? firstVisible : storeEmpty || homeEmpty;
+      target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }
+    return visibleCount;
+  };
+
+  const setStoreCategory = (category, updateUrl = true) => {
+    activeCategory = storeFilters.some((button) => button.dataset.categoryFilter === category) ? category : 'all';
+    storeFilters.forEach((button) => {
+      const isActive = button.dataset.categoryFilter === activeCategory;
+      button.classList.toggle('is-active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+    if (updateUrl) updateStoreUrl();
+    applyProductFilters();
+  };
+  storeFilters.forEach((button) => button.addEventListener('click', () => setStoreCategory(button.dataset.categoryFilter)));
+  storeSort?.addEventListener('change', () => {
+    sortStoreGrid();
+    updateStoreUrl();
+    applyProductFilters();
+  });
+  $('#storeClearFilters')?.addEventListener('click', () => {
+    activeCategory = 'all';
+    searchQuery = '';
+    if ($('#siteSearch')) $('#siteSearch').value = '';
+    if (storeSort) storeSort.value = 'popular';
+    sortStoreGrid();
+    setStoreCategory('all');
+    showToast('همه محصولات نمایش داده شدند.');
+  });
+
+  const searchForm = $('#searchForm');
+  const searchInput = $('#siteSearch');
+  searchForm?.addEventListener('submit', (event) => {
+    const query = searchInput?.value || '';
+    if (!productCards.length) {
+      event.preventDefault();
+      window.location.href = `store.html${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`;
+      return;
+    }
+    event.preventDefault();
+    searchQuery = query;
+    if (storePage) updateStoreUrl();
+    const count = applyProductFilters(true);
+    if (!normalize(query)) showToast('نام یا کد محصول موردنظر را وارد کنید.');
+    else if (!count) showToast('محصولی با این عبارت پیدا نشد.');
+  });
+  if (storePage) {
+    setStoreCategory(activeCategory, false);
+    sortStoreGrid();
+    applyProductFilters();
+  }
+  $('#clearSearch')?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    searchQuery = '';
+    activeCategory = 'all';
+    applyProductFilters();
+    $('#best-sellers')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    showToast('همه محصولات نمایش داده شدند.');
+  });
+
+  const menuToggle = $('.menu-toggle');
+  const mainNav = $('#mainNav');
   const megaMenuRoot = mainNav?.querySelector('[data-mega-root]');
   const megaMenuTrigger = megaMenuRoot?.querySelector('.mega-menu__trigger');
+  const megaTabs = $$('[data-mega-category]', megaMenuRoot || document);
+  const megaPanels = $$('[data-mega-panel]', megaMenuRoot || document);
   const setMegaMenuOpen = (isOpen) => {
     if (!megaMenuRoot || !megaMenuTrigger) return;
     megaMenuRoot.classList.toggle('is-open', isOpen);
     megaMenuTrigger.setAttribute('aria-expanded', String(isOpen));
   };
-  const cartCount = document.querySelector('#cartCount');
-  const toast = document.querySelector('#toast');
-  const searchForm = document.querySelector('#searchForm');
-  const searchInput = document.querySelector('#siteSearch');
-  const searchEmpty = document.querySelector('#searchEmpty');
-  const productCards = [...document.querySelectorAll('.product-card')];
-  const productShelves = [...document.querySelectorAll('.product-shelf')];
-  let cartItems = 0;
-  let toastTimeout;
-
-  const heroSlider = document.querySelector('#heroSlider');
-  if (heroSlider) {
-    const slides = [...heroSlider.querySelectorAll('.hero-slide')];
-    const dots = [...heroSlider.querySelectorAll('[data-slide-to]')];
-    const previousButton = heroSlider.querySelector('[data-slide-prev]');
-    const nextButton = heroSlider.querySelector('[data-slide-next]');
-    const toggleButton = heroSlider.querySelector('[data-slide-toggle]');
-    const slideStatus = heroSlider.querySelector('[data-slide-status]');
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let activeSlide = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
-    let userPaused = motionPreference.matches;
-    let pointerPaused = false;
-    let focusPaused = false;
-    let slideTimer;
-
-    const syncAutoplay = () => {
-      window.clearInterval(slideTimer);
-      const icon = toggleButton?.querySelector('use');
-      if (toggleButton) {
-        toggleButton.setAttribute('aria-pressed', String(userPaused));
-        toggleButton.setAttribute('aria-label', userPaused ? 'شروع حرکت خودکار بنرها' : 'توقف حرکت خودکار بنرها');
-        icon?.setAttribute('href', userPaused ? '#i-play' : '#i-pause');
-      }
-      if (!userPaused && !pointerPaused && !focusPaused && !document.hidden && slides.length > 1) {
-        slideTimer = window.setInterval(() => showSlide(activeSlide + 1, false), 6500);
-      }
-    };
-
-    const showSlide = (nextSlide, announce = true) => {
-      if (!slides.length) return;
-      activeSlide = (nextSlide + slides.length) % slides.length;
-      slides.forEach((slide, index) => {
-        const isActive = index === activeSlide;
-        slide.classList.toggle('is-active', isActive);
-        slide.setAttribute('aria-hidden', String(!isActive));
-        if ('inert' in slide) slide.inert = !isActive;
-        else if (isActive) slide.removeAttribute('inert');
-        else slide.setAttribute('inert', '');
-      });
-      dots.forEach((dot, index) => {
-        const isActive = index === activeSlide;
-        dot.classList.toggle('is-active', isActive);
-        if (isActive) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-      if (announce && slideStatus) slideStatus.textContent = `بنر ${ (activeSlide + 1).toLocaleString('fa-IR') } از ${ slides.length.toLocaleString('fa-IR') }`;
-      syncAutoplay();
-    };
-
-    previousButton?.addEventListener('click', () => showSlide(activeSlide - 1));
-    nextButton?.addEventListener('click', () => showSlide(activeSlide + 1));
-    dots.forEach((dot) => {
-      dot.addEventListener('click', () => showSlide(Number(dot.dataset.slideTo)));
+  const activateMegaCategory = (tab, focus = false) => {
+    const category = tab?.dataset.megaCategory;
+    if (!category) return;
+    megaTabs.forEach((item) => {
+      const selected = item === tab;
+      item.classList.toggle('is-active', selected);
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
     });
-    toggleButton?.addEventListener('click', () => {
-      userPaused = !userPaused;
-      syncAutoplay();
+    megaPanels.forEach((panel) => { panel.hidden = panel.dataset.megaPanel !== category; });
+    if (focus) tab.focus();
+  };
+  megaTabs.forEach((tab) => {
+    tab.addEventListener('click', () => activateMegaCategory(tab));
+    tab.addEventListener('pointerenter', () => {
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) activateMegaCategory(tab);
     });
-    heroSlider.addEventListener('pointerenter', () => {
-      pointerPaused = true;
-      syncAutoplay();
-    });
-    heroSlider.addEventListener('pointerleave', () => {
-      pointerPaused = false;
-      syncAutoplay();
-    });
-    heroSlider.addEventListener('focusin', () => {
-      focusPaused = true;
-      syncAutoplay();
-    });
-    heroSlider.addEventListener('focusout', (event) => {
-      if (!heroSlider.contains(event.relatedTarget)) {
-        focusPaused = false;
-        syncAutoplay();
-      }
-    });
-    document.addEventListener('visibilitychange', syncAutoplay);
-    motionPreference.addEventListener?.('change', (event) => {
-      if (event.matches) userPaused = true;
-      syncAutoplay();
-    });
-    syncAutoplay();
-  }
-
+  });
+  const megaTablist = $('.mega-menu__rail', megaMenuRoot || document);
+  megaTablist?.addEventListener('keydown', (event) => {
+    const currentIndex = megaTabs.indexOf(document.activeElement);
+    if (currentIndex < 0 || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % megaTabs.length;
+    if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + megaTabs.length) % megaTabs.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = megaTabs.length - 1;
+    activateMegaCategory(megaTabs[nextIndex], true);
+  });
   if (megaMenuRoot && megaMenuTrigger) {
     const pointerCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
     megaMenuTrigger.addEventListener('click', (event) => {
       const keyboardActivation = event.detail === 0;
       if (pointerCanHover() && !keyboardActivation) {
@@ -113,9 +425,7 @@
       }
       setMegaMenuOpen(!megaMenuRoot.classList.contains('is-open'));
     });
-    megaMenuRoot.addEventListener('pointerenter', () => {
-      if (pointerCanHover()) setMegaMenuOpen(true);
-    });
+    megaMenuRoot.addEventListener('pointerenter', () => { if (pointerCanHover()) setMegaMenuOpen(true); });
     megaMenuRoot.addEventListener('pointerleave', () => {
       if (pointerCanHover() && !megaMenuRoot.contains(document.activeElement)) setMegaMenuOpen(false);
     });
@@ -132,22 +442,6 @@
       }
     });
   }
-
-  const normalize = (value) => value
-    .toLocaleLowerCase('fa-IR')
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  const showToast = (message) => {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add('is-visible');
-    window.clearTimeout(toastTimeout);
-    toastTimeout = window.setTimeout(() => toast.classList.remove('is-visible'), 2800);
-  };
-
   if (menuToggle && mainNav) {
     menuToggle.addEventListener('click', () => {
       const isOpen = mainNav.classList.toggle('is-open');
@@ -157,7 +451,6 @@
       const use = menuToggle.querySelector('use');
       if (use) use.setAttribute('href', isOpen ? '#i-close' : '#i-menu');
     });
-
     mainNav.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
         setMegaMenuOpen(false);
@@ -170,69 +463,10 @@
     });
   }
 
-  const updateCartCount = () => {
-    cartItems = productCards.reduce((total, card) => total + Number(card.dataset.cartQuantity || 0), 0);
-    if (cartCount) cartCount.textContent = cartItems.toLocaleString('fa-IR');
-  };
-
-  productCards.forEach((card) => {
-    const addButton = card.querySelector('.add-to-cart');
-    if (!addButton) return;
-
-    const productName = card.querySelector('h3')?.textContent.trim() || 'محصول';
-    const quantityControl = document.createElement('div');
-    quantityControl.className = 'product-quantity-control';
-    quantityControl.hidden = true;
-    quantityControl.setAttribute('role', 'group');
-    quantityControl.setAttribute('aria-label', `تغییر تعداد ${productName}`);
-    quantityControl.innerHTML = `
-      <button class="product-quantity-control__button product-quantity-control__button--increase" type="button" data-quantity-increase>
-        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
-      </button>
-      <output class="product-quantity-control__value" data-quantity-output aria-live="polite" aria-atomic="true">۰</output>
-      <button class="product-quantity-control__button product-quantity-control__button--decrease" type="button" data-quantity-decrease>
-        <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
-      </button>`;
-    addButton.insertAdjacentElement('afterend', quantityControl);
-
-    const increaseButton = quantityControl.querySelector('[data-quantity-increase]');
-    const decreaseButton = quantityControl.querySelector('[data-quantity-decrease]');
-    const quantityOutput = quantityControl.querySelector('[data-quantity-output]');
-    increaseButton?.setAttribute('aria-label', `افزایش تعداد ${productName}`);
-    decreaseButton?.setAttribute('aria-label', `کاهش تعداد ${productName}`);
-    addButton.setAttribute('aria-label', `افزودن ${productName} به سبد خرید`);
-
-    let quantity = Math.max(0, Number(card.dataset.cartQuantity || 0));
-    const setQuantity = (nextQuantity) => {
-      quantity = Math.max(0, Math.floor(Number(nextQuantity) || 0));
-      card.dataset.cartQuantity = String(quantity);
-      if (quantityOutput) quantityOutput.textContent = quantity.toLocaleString('fa-IR');
-      addButton.hidden = quantity > 0;
-      quantityControl.hidden = quantity === 0;
-      card.classList.toggle('has-cart-quantity', quantity > 0);
-      updateCartCount();
-    };
-
-    addButton.addEventListener('click', () => {
-      if (quantity > 0) return;
-      setQuantity(1);
-      showToast(`«${productName}» به سبد خرید اضافه شد.`);
-    });
-    increaseButton?.addEventListener('click', () => setQuantity(quantity + 1));
-    decreaseButton?.addEventListener('click', () => {
-      if (quantity === 0) return;
-      setQuantity(quantity - 1);
-      if (quantity === 0) showToast(`«${productName}» از سبد خرید حذف شد.`);
-    });
-    setQuantity(quantity);
-  });
-  updateCartCount();
-
-  document.querySelector('.cart-button')?.addEventListener('click', () => {
-    showToast(cartItems ? `سبد خرید شما ${cartItems.toLocaleString('fa-IR')} محصول دارد.` : 'سبد خرید شما هنوز خالی است.');
-  });
-
-  document.querySelectorAll('.favorite-button').forEach((button) => {
+  const favoriteButtons = $$('.favorite-button');
+  favoriteButtons.forEach((button) => {
+    if (button.hasAttribute('data-favorite-bound')) return;
+    button.setAttribute('data-favorite-bound','true');
     button.addEventListener('click', () => {
       const active = button.classList.toggle('is-favorite');
       button.setAttribute('aria-pressed', String(active));
@@ -240,63 +474,127 @@
     });
   });
 
-  const filterProducts = (query, shouldScroll = false) => {
-    const normalizedQuery = normalize(query);
-    let visibleCount = 0;
-    let firstVisible = null;
-
-    productCards.forEach((card) => {
-      const searchText = normalize(`${card.dataset.search || ''} ${card.textContent || ''}`);
-      const visible = !normalizedQuery || searchText.includes(normalizedQuery);
-      card.classList.toggle('is-hidden', !visible);
-      if (visible) {
-        visibleCount += 1;
-        firstVisible ||= card;
+  const slider = $('#heroSlider');
+  if (slider) {
+    const slides = $$('.hero-slide', slider);
+    const dots = $$('[data-slide-to]', slider);
+    const previous = $('[data-slide-prev]', slider);
+    const next = $('[data-slide-next]', slider);
+    const toggle = $('[data-slide-toggle]', slider);
+    const status = $('[data-slide-status]', slider);
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeSlide = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+    let userPaused = motionPreference.matches;
+    let pointerPaused = false;
+    let focusPaused = false;
+    let slideTimer;
+    const syncAutoplay = () => {
+      window.clearInterval(slideTimer);
+      const icon = toggle?.querySelector('use');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(userPaused));
+        toggle.setAttribute('aria-label', userPaused ? 'شروع حرکت خودکار بنرها' : 'توقف حرکت خودکار بنرها');
+        icon?.setAttribute('href', userPaused ? '#i-play' : '#i-pause');
       }
+      if (!userPaused && !pointerPaused && !focusPaused && !document.hidden && slides.length > 1) {
+        slideTimer = window.setInterval(() => showSlide(activeSlide + 1, false), 6500);
+      }
+    };
+    const showSlide = (index, announce = true) => {
+      if (!slides.length) return;
+      activeSlide = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        const isActive = slideIndex === activeSlide;
+        slide.classList.toggle('is-active', isActive);
+        slide.setAttribute('aria-hidden', String(!isActive));
+        if ('inert' in slide) slide.inert = !isActive;
+        else if (isActive) slide.removeAttribute('inert');
+        else slide.setAttribute('inert','');
+      });
+      dots.forEach((dot, dotIndex) => {
+        const isActive = dotIndex === activeSlide;
+        dot.classList.toggle('is-active', isActive);
+        if (isActive) dot.setAttribute('aria-current','true');
+        else dot.removeAttribute('aria-current');
+      });
+      if (announce && status) status.textContent = `بنر ${formatNumber(activeSlide+1)} از ${formatNumber(slides.length)}`;
+      syncAutoplay();
+    };
+    previous?.addEventListener('click', () => showSlide(activeSlide-1));
+    next?.addEventListener('click', () => showSlide(activeSlide+1));
+    dots.forEach((dot) => dot.addEventListener('click', () => showSlide(Number(dot.dataset.slideTo))));
+    toggle?.addEventListener('click', () => { userPaused = !userPaused; syncAutoplay(); });
+    slider.addEventListener('pointerenter', () => { pointerPaused = true; syncAutoplay(); });
+    slider.addEventListener('pointerleave', () => { pointerPaused = false; syncAutoplay(); });
+    slider.addEventListener('focusin', () => { focusPaused = true; syncAutoplay(); });
+    slider.addEventListener('focusout', (event) => {
+      if (!slider.contains(event.relatedTarget)) { focusPaused = false; syncAutoplay(); }
     });
-
-    productShelves.forEach((shelf) => {
-      const hasVisibleCard = Boolean(shelf.querySelector('.product-card:not(.is-hidden)'));
-      shelf.classList.toggle('is-search-empty', Boolean(normalizedQuery) && !hasVisibleCard);
+    document.addEventListener('visibilitychange', syncAutoplay);
+    motionPreference.addEventListener?.('change', (event) => {
+      if (event.matches) userPaused = true;
+      syncAutoplay();
     });
+    syncAutoplay();
+  }
 
-    if (searchEmpty) searchEmpty.hidden = !normalizedQuery || visibleCount > 0;
-    if (shouldScroll) {
-      const target = visibleCount ? firstVisible : searchEmpty;
-      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    return visibleCount;
-  };
+  const blogPosts = Array.isArray(window.NOORSADEGH_BLOG_POSTS) ? window.NOORSADEGH_BLOG_POSTS : [];
+  const articleRoot = $('#articleBody');
+  if (articleRoot && blogPosts.length) {
+    const requestedSlug = new URLSearchParams(window.location.search).get('slug');
+    const post = blogPosts.find((item) => item.slug === requestedSlug) || blogPosts[0];
+    const title = $('#articleTitle');
+    const excerpt = $('#articleExcerpt');
+    const category = $('#articleCategory');
+    const readTime = $('#articleReadTime');
+    const cover = $('#articleCover');
+    const crumb = $('#articleBreadcrumbTitle');
+    if (title) title.textContent = post.title;
+    if (excerpt) excerpt.textContent = post.intro || post.excerpt;
+    if (category) category.textContent = post.category;
+    if (readTime) readTime.textContent = post.readTime;
+    if (cover) { cover.src = post.image; cover.alt = post.imageAlt; }
+    if (crumb) crumb.textContent = post.title;
+    document.title = `${post.title} | مجله نورصادق`;
+    articleRoot.replaceChildren();
+    post.sections.forEach((section) => {
+      const heading = document.createElement('h2');
+      heading.textContent = section.heading;
+      const paragraph = document.createElement('p');
+      paragraph.textContent = section.body;
+      articleRoot.append(heading, paragraph);
+    });
+  }
 
-  searchForm?.addEventListener('submit', (event) => {
+  $('#contactForm')?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const query = searchInput?.value || '';
-    const count = filterProducts(query, true);
-    if (!normalize(query)) {
-      showToast('نام یا کد محصول موردنظر را وارد کنید.');
-    } else if (!count) {
-      showToast('محصولی با این عبارت پیدا نشد.');
+    const form = event.currentTarget;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const status = $('#contactFormStatus');
+    if (status) {
+      status.textContent = 'اطلاعات بررسی شد، اما این نسخه فرم را ارسال نمی‌کند. برای پیگیری با شمارهٔ درج‌شده در همین صفحه تماس بگیرید.';
+      status.hidden = false;
     }
   });
-
-  document.querySelector('#clearSearch')?.addEventListener('click', () => {
-    if (searchInput) searchInput.value = '';
-    filterProducts('');
-    document.querySelector('#best-sellers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showToast('همه محصولات نمایش داده شدند.');
-  });
-
-  document.querySelector('#newsletterForm')?.addEventListener('submit', (event) => {
+  $('#newsletterForm')?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const phoneInput = document.querySelector('#newsletterPhone');
-    if (!phoneInput?.checkValidity()) {
-      phoneInput?.reportValidity();
-      return;
-    }
-    showToast('درخواست شما ثبت شد؛ به‌زودی با شما تماس می‌گیریم.');
-    event.currentTarget.reset();
+    const phone = $('#newsletterPhone');
+    if (!phone?.checkValidity()) { phone?.reportValidity(); return; }
+    showToast('فرم به سامانه متصل نیست؛ برای درخواست همکاری با پشتیبانی تماس بگیرید.');
   });
 
-  const year = document.querySelector('#year');
+  window.addEventListener('storage', (event) => {
+    if (event.key !== storageKey) return;
+    cart = readCart();
+    syncCartBadge();
+    syncProductCards();
+    renderCartPage();
+    renderCheckoutPage();
+  });
+
+  syncCartBadge();
+  renderCartPage();
+  renderCheckoutPage();
+  const year = $('#year');
   if (year) year.textContent = new Date().getFullYear().toLocaleString('fa-IR');
 })();

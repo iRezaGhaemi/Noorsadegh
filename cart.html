@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0047AB">
+  <meta name="description" content="مرور و ویرایش اقلام انتخاب‌شده در سبد خرید نورصادق.">
+  <title>سبد خرید | نورصادق</title>
+  <link rel="icon" type="image/png" href="assets/logo22.png">
+  <link rel="preload" href="assets/fonts/Modam-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Modam-Black.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="cart">
+  <div id="siteHeaderMount"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسیر صفحه"><a href="index.html#top">خانه</a><svg class="icon"><use href="#i-chevron"/></svg><span>سبد خرید</span></nav>
+      <header class="page-heading"><span class="section-kicker">مرور سفارش</span><h1>سبد خرید</h1><p>تعداد اقلام را تغییر دهید یا پیش از ادامه، فهرست سفارش را مرور کنید.</p></header>
+      <div class="cart-layout" id="cartLayout">
+        <section aria-label="اقلام سبد خرید">
+          <div class="cart-items" id="cartItems"></div>
+          <div class="cart-empty" id="cartEmpty" hidden><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg><h2>سبد خریدتان خالی است</h2><p>از فروشگاه، محصولات موردنیازتان را به سبد اضافه کنید.</p><a class="button button--light" href="store.html">رفتن به فروشگاه <svg class="icon"><use href="#i-arrow-left"/></svg></a></div>
+        </section>
+        <aside class="summary-card" aria-labelledby="cart-summary-title">
+          <h2 id="cart-summary-title">خلاصه سفارش</h2>
+          <div class="summary-line"><span>تعداد کالا</span><strong id="cartSummaryCount">۰</strong></div>
+          <div class="summary-line"><span>جمع اقلام</span><strong id="cartSubtotal">۰ تومان</strong></div>
+          <div class="summary-line"><span>هزینه ارسال</span><span>پس از هماهنگی</span></div>
+          <div class="summary-line summary-total"><span>جمع کالاها</span><strong id="cartTotal">۰ تومان</strong></div>
+          <a class="button button--light" id="checkoutLink" href="checkout.html">ادامه به ثبت سفارش <svg class="icon"><use href="#i-arrow-left"/></svg></a>
+          <button class="cart-clear-button" id="clearCartButton" type="button">خالی‌کردن سبد</button>
+          <p class="summary-note">هزینه و زمان ارسال با توجه به مقصد و حجم سفارش، پیش از نهایی‌شدن با شما هماهنگ می‌شود.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <div id="siteFooterMount"></div>
+  <script src="products.js" defer></script>
+  <script src="blog-data.js" defer></script>
+  <script src="site-shell.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

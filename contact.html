@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0047AB">
+  <meta name="description" content="راه‌های ارتباطی، پشتیبانی و اطلاعات همکاری فروشگاهی نورصادق.">
+  <title>تماس با ما | نورصادق</title>
+  <link rel="icon" type="image/png" href="assets/logo22.png">
+  <link rel="preload" href="assets/fonts/Modam-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Modam-Black.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="contact">
+  <div id="siteHeaderMount"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسیر صفحه"><a href="index.html#top">خانه</a><svg class="icon"><use href="#i-chevron"/></svg><span>تماس با ما</span></nav>
+      <section class="page-hero" aria-labelledby="contact-title"><div class="page-hero__copy"><span class="eyebrow">همراه شما از انتخاب تا سفارش</span><h1 id="contact-title">تماس با نورصادق</h1><p>برای پرسش دربارهٔ محصولات، قیمت همکاری و هماهنگی سفارش، از راه‌های ارتباطی زیر استفاده کنید.</p></div><a class="button button--light" href="tel:02155501234"><svg class="icon"><use href="#i-phone"/></svg> تماس تلفنی</a></section>
+      <div class="contact-grid">
+        <section class="contact-card-list" aria-label="راه‌های ارتباطی">
+          <article class="contact-card"><span class="contact-card__icon"><svg class="icon"><use href="#i-phone"/></svg></span><div class="contact-card__copy"><strong>تماس تلفنی</strong><a href="tel:02155501234">۰۲۱-۵۵۵۰۱۲۳۴</a><span>شنبه تا پنجشنبه، ۹ تا ۱۷</span></div></article>
+          <article class="contact-card"><span class="contact-card__icon"><svg class="icon"><use href="#i-mail"/></svg></span><div class="contact-card__copy"><strong>ایمیل</strong><a href="mailto:info@noorsadegh.ir">info@noorsadegh.ir</a><span>برای پرسش‌های همکاری و خرید</span></div></article>
+          <article class="contact-card"><span class="contact-card__icon"><svg class="icon"><use href="#i-location"/></svg></span><div class="contact-card__copy"><strong>نشانی</strong><span>تهران، بازار بزرگ تهران</span><span>پیش از مراجعه، تلفنی هماهنگ کنید.</span></div></article>
+          <article class="contact-card" id="partner-inquiry"><span class="contact-card__icon"><svg class="icon"><use href="#i-receipt"/></svg></span><div class="contact-card__copy"><strong>همکاری فروشگاهی</strong><span>برای استعلام خرید عمده با پشتیبانی تماس بگیرید.</span><a href="store.html">مشاهده محصولات فروشگاه</a></div></article>
+        </section>
+        <section class="contact-form" aria-labelledby="contact-form-title">
+          <h2 id="contact-form-title">درخواست تماس</h2>
+          <div class="notice"><svg class="icon"><use href="#i-shield"/></svg><span>فرم در نسخهٔ فعلی به سامانهٔ پیام‌ها متصل نیست و اطلاعات جایی ارسال نمی‌شود. برای پیگیری واقعی، لطفاً با شمارهٔ تماس درج‌شده ارتباط بگیرید.</span></div>
+          <form id="contactForm">
+            <div class="form-grid" style="margin-top:14px">
+              <div class="form-field"><label for="contactName">نام</label><input id="contactName" name="name" autocomplete="name" required></div>
+              <div class="form-field"><label for="contactPhone">شماره تماس</label><input id="contactPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9۰-۹٠-٩+() -]{8,}" required></div>
+              <div class="form-field form-field--wide"><label for="contactTopic">موضوع</label><select id="contactTopic" name="topic"><option>استعلام خرید عمده</option><option>پرسش درباره محصول</option><option>پیگیری سفارش</option><option>سایر موارد</option></select></div>
+              <div class="form-field form-field--wide"><label for="contactMessage">توضیحات</label><textarea id="contactMessage" name="message" required></textarea></div>
+            </div>
+            <button class="button button--light" type="submit">بررسی اطلاعات <svg class="icon"><use href="#i-arrow-left"/></svg></button>
+            <p class="contact-form-status" id="contactFormStatus" role="status" aria-live="polite" hidden></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="siteFooterMount"></div>
+  <script src="products.js" defer></script>
+  <script src="blog-data.js" defer></script>
+  <script src="site-shell.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

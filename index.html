@@ -12,127 +12,8 @@
   <link rel="preload" href="assets/fonts/Modam-Black.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <!-- Inline Iconsax icon sprite; product areas use photographic assets. -->
-  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <!-- Selected Iconsax Linear icons, iconsax-react 0.0.8 (MIT). -->
-    <symbol id="i-search" viewBox="0 0 24 24" fill="none"><path d="M11 20a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM18.93 20.69c.53 1.6 1.74 1.76 2.67.36.85-1.28.29-2.33-1.25-2.33-1.14-.01-1.78.88-1.42 1.97Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM20.59 22c0-3.87-3.85-7-8.59-7s-8.59 3.13-8.59 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-cart" viewBox="0 0 24 24" fill="none"><path d="M2 2h1.74c1.08 0 1.93.93 1.84 2l-.83 9.96a2.796 2.796 0 0 0 2.79 3.03h10.65c1.44 0 2.7-1.18 2.81-2.61l.54-7.5c.12-1.66-1.14-3.01-2.81-3.01H5.82M16.25 22a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5ZM8.25 22a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5ZM9 8h12" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24" fill="none"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10ZM9.17 14.83l5.66-5.66M14.83 14.83 9.17 9.17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.5" d="M19.92 8.95l-6.52 6.52c-.77.77-2.03.77-2.8 0L4.08 8.95"></path></symbol>
-    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="1.5" d="M9.57 5.93L3.5 12l6.07 6.07M20.5 12H3.67"></path></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24" fill="none"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l10.1 6.1a1.3 1.3 0 0 1 0 2.2L9.6 19.2c-.7.4-1.6-.1-1.6-.9V5.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24" fill="none"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
-    <symbol id="i-minus" viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24" fill="none"><path d="M10.49 2.23 5.5 4.11c-1.15.43-2.09 1.79-2.09 3.01v7.43c0 1.18.78 2.73 1.73 3.44l4.3 3.21c1.41 1.06 3.73 1.06 5.14 0l4.3-3.21c.95-.71 1.73-2.26 1.73-3.44V7.12c0-1.23-.94-2.59-2.09-3.02l-4.99-1.87c-.85-.31-2.21-.31-3.04 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="m9.05 11.87 1.61 1.61 4.3-4.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-truck" viewBox="0 0 24 24" fill="none"><path d="M12 14h1c1.1 0 2-.9 2-2V2H6c-1.5 0-2.81.83-3.49 2.05" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M2 17c0 1.66 1.34 3 3 3h1c0-1.1.9-2 2-2s2 .9 2 2h4c0-1.1.9-2 2-2s2 .9 2 2h1c1.66 0 3-1.34 3-3v-3h-3c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1.29l-1.71-2.99A2.016 2.016 0 0 0 16.84 5H15v7c0 1.1-.9 2-2 2h-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M8 22a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM16 22a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM22 12v2h-3c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1.29L22 12ZM2 8h6M2 11h4M2 14h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-receipt" viewBox="0 0 24 24" fill="none"><path d="M22 6v2.42C22 10 21 11 19.42 11H16V4.01C16 2.9 16.91 2 18.02 2c1.09.01 2.09.45 2.81 1.17C21.55 3.9 22 4.9 22 6Z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path><path d="M2 7v14c0 .83.94 1.3 1.6.8l1.71-1.28c.4-.3.96-.26 1.32.1l1.66 1.67c.39.39 1.03.39 1.42 0l1.68-1.68c.35-.35.91-.39 1.3-.09l1.71 1.28c.66.49 1.6.02 1.6-.8V4c0-1.1.9-2 2-2H6C3 2 2 3.79 2 6v1Z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path><path d="M9 13.01h3M9 9.01h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.996 13h.009M5.996 9h.009" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-headset" viewBox="0 0 24 24" fill="none"><path d="M5.46 18.49v-2.92c0-.97.76-1.84 1.84-1.84.97 0 1.84.76 1.84 1.84v2.81c0 1.95-1.62 3.57-3.57 3.57-1.95 0-3.57-1.63-3.57-3.57v-6.16C1.89 6.6 6.33 2.05 11.95 2.05 17.57 2.05 22 6.6 22 12.11v6.16c0 1.95-1.62 3.57-3.57 3.57-1.95 0-3.57-1.62-3.57-3.57v-2.81c0-.97.76-1.84 1.84-1.84.97 0 1.84.76 1.84 1.84v3.03" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24" fill="none"><path d="M12.62 20.81c-.34.12-.9.12-1.24 0C8.48 19.82 2 15.69 2 8.69 2 5.6 4.49 3.1 7.56 3.1c1.82 0 3.43.88 4.44 2.24a5.53 5.53 0 0 1 4.44-2.24C19.51 3.1 22 5.6 22 8.69c0 7-6.48 11.13-9.38 12.12Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="m7.75 12 2.83 2.83 5.67-5.66" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24" fill="none"><path d="m17.29 4.14-.07 3.79c-.01.52.32 1.21.74 1.52l2.48 1.88c1.59 1.2 1.33 2.67-.57 3.27l-3.23 1.01c-.54.17-1.11.76-1.25 1.31l-.77 2.94c-.61 2.32-2.13 2.55-3.39.51l-1.76-2.85c-.32-.52-1.08-.91-1.68-.88l-3.34.17c-2.39.12-3.07-1.26-1.51-3.08l1.98-2.3c.37-.43.54-1.23.37-1.77L4.28 6.43c-.59-1.9.47-2.95 2.36-2.33l2.95.97c.5.16 1.25.05 1.67-.26l3.08-2.22c1.66-1.2 2.99-.5 2.95 1.55ZM21.91 22l-3.03-3.03" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-location" viewBox="0 0 24 24" fill="none"><path d="M12 13.43a3.12 3.12 0 1 0 0-6.24 3.12 3.12 0 0 0 0 6.24Z" stroke="currentColor" stroke-width="1.5"></path><path d="M3.62 8.49c1.97-8.66 14.8-8.65 16.76.01 1.15 5.08-2.01 9.38-4.78 12.04a5.193 5.193 0 0 1-7.21 0c-2.76-2.66-5.92-6.97-4.77-12.05Z" stroke="currentColor" stroke-width="1.5"></path></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24" fill="none"><path d="M21.97 18.33c0 .36-.08.73-.25 1.09-.17.36-.39.7-.68 1.02-.49.54-1.03.93-1.64 1.18-.6.25-1.25.38-1.95.38-1.02 0-2.11-.24-3.26-.73s-2.3-1.15-3.44-1.98a28.75 28.75 0 0 1-3.28-2.8 28.414 28.414 0 0 1-2.79-3.27c-.82-1.14-1.48-2.28-1.96-3.41C2.24 8.67 2 7.58 2 6.54c0-.68.12-1.33.36-1.93.24-.61.62-1.17 1.15-1.67C4.15 2.31 4.85 2 5.59 2c.28 0 .56.06.81.18.26.12.49.3.67.56l2.32 3.27c.18.25.31.48.4.7.09.21.14.42.14.61 0 .24-.07.48-.21.71-.13.23-.32.47-.56.71l-.76.79c-.11.11-.16.24-.16.4 0 .08.01.15.03.23.03.08.06.14.08.2.18.33.49.76.93 1.28.45.52.93 1.05 1.45 1.58.54.53 1.06 1.02 1.59 1.47.52.44.95.74 1.29.92.05.02.11.05.18.08.08.03.16.04.25.04.17 0 .3-.06.41-.17l.76-.75c.25-.25.49-.44.72-.56.23-.14.46-.21.71-.21.19 0 .39.04.61.13.22.09.45.22.7.39l3.31 2.35c.26.18.44.39.55.64.1.25.16.5.16.78Z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10"></path></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24" fill="none"><path d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5Z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path><path d="m17 9-3.13 2.5c-1.03.82-2.72.82-3.75 0L7 9" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24" fill="none"><path d="M22 12c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2s10 4.48 10 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="m15.71 15.18-3.1-1.85c-.54-.32-.98-1.09-.98-1.72v-4.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-    <symbol id="i-instagram" viewBox="0 0 24 24" fill="none"><path d="M9 22h6c5 0 7-2 7-7V9c0-5-2-7-7-7H9C4 2 2 4 2 9v6c0 5 2 7 7 7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M17.636 7h.012" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-  </svg>
-
-  <div class="announcement">
-    <div class="container announcement__inner">
-      <p><svg class="icon"><use href="#i-truck"/></svg> تولید و پخش لوازم ریز آشپزخانه با ارسال به سراسر ایران</p>
-      <a href="#contact">پاسخ‌گوی شما هستیم <span>شنبه تا پنجشنبه، ۹ تا ۱۷</span></a>
-    </div>
-  </div>
-
-  <header class="site-header">
-    <div class="container header-main">
-      <button class="menu-toggle icon-button" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mainNav">
-        <svg class="icon"><use href="#i-menu"/></svg>
-      </button>
-      <a class="brand" href="#top" aria-label="نورصادق، صفحه اصلی">
-        <span class="brand__logo"><img src="assets/logo22.png" alt="لوگوی نورصادق"></span>
-        <span class="brand__copy"><strong>نورصادق</strong><small>تولید و پخش لوازم ریز آشپزخانه</small></span>
-      </a>
-
-      <form class="search-box" id="searchForm" role="search">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input id="siteSearch" type="search" placeholder="جست‌وجوی محصول، کد یا دسته‌بندی..." aria-label="جست‌وجوی محصولات">
-        <button type="submit">جست‌وجو</button>
-      </form>
-
-      <div class="header-actions">
-        <a href="#contact" class="header-action header-action--account">
-          <span class="action-icon"><svg class="icon"><use href="#i-user"/></svg></span>
-          <span><strong>ورود / ثبت‌نام</strong><small>حساب همکاری</small></span>
-        </a>
-        <button class="cart-button" type="button" aria-label="سبد خرید">
-          <span class="cart-button__icon"><svg class="icon"><use href="#i-cart"/></svg><b id="cartCount" aria-live="polite" aria-atomic="true">۰</b></span>
-          <span class="cart-button__label">سبد خرید</span>
-        </button>
-      </div>
-    </div>
-
-    <nav class="primary-nav" id="mainNav" aria-label="منوی اصلی">
-      <div class="container nav-inner">
-        <a class="nav-link is-active" href="#top">خانه</a>
-        <div class="nav-item nav-item--mega" data-mega-root>
-          <button class="nav-link mega-menu__trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="productsMegaMenu">
-            <span>دسته‌بندی محصولات</span><svg class="icon nav-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
-          <div class="mega-menu" id="productsMegaMenu" role="region" aria-label="منوی دسته‌بندی محصولات">
-            <div class="mega-menu__rail">
-              <span class="mega-menu__eyebrow">خرید بر اساس دسته‌بندی</span>
-              <a class="mega-menu__rail-link" href="#best-sellers"><span class="mega-menu__rail-mark">01</span><span>پرفروش‌ترین‌ها</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
-              <a class="mega-menu__rail-link" href="#cookware"><span class="mega-menu__rail-mark">02</span><span>ظروف پخت‌وپز</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
-              <a class="mega-menu__rail-link" href="#categories"><span class="mega-menu__rail-mark">03</span><span>ظروف نگهداری</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
-              <a class="mega-menu__rail-link" href="#contact"><span class="mega-menu__rail-mark">04</span><span>مشاوره خرید عمده</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
-            </div>
-            <div class="mega-menu__main">
-              <div class="mega-menu__header">
-                <div class="mega-menu__heading"><span>انتخاب سریع و آسان</span><strong>همه‌چیز برای خانه و آشپزخانه</strong></div>
-                <a class="mega-menu__all" href="#categories">مشاهده همه دسته‌ها <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
-              </div>
-              <div class="mega-menu__columns">
-                <section class="mega-menu__group" aria-label="ظروف نگهداری">
-                  <h3>ظروف نگهداری</h3>
-                  <a href="#best-sellers">ظروف فریزری و چندخانه</a>
-                  <a href="#best-sellers">باکس و سبد نظم‌دهنده</a>
-                  <a href="#best-sellers">بطری و قمقمه</a>
-                </section>
-                <section class="mega-menu__group" aria-label="پخت و پز">
-                  <h3>پخت‌وپز</h3>
-                  <a href="#cookware">سرویس قابلمه</a>
-                  <a href="#cookware">قابلمه‌های دسته‌دار</a>
-                  <a href="#cookware">ابزارهای آشپزی</a>
-                </section>
-                <section class="mega-menu__group" aria-label="لوازم کاربردی">
-                  <h3>لوازم کاربردی</h3>
-                  <a href="#best-sellers">سطل و لگن</a>
-                  <a href="#best-sellers">ظروف پذیرایی</a>
-                  <a href="#categories">همه گروه‌ها</a>
-                </section>
-              </div>
-              <a class="mega-menu__promo" href="#contact">
-                <span class="mega-menu__promo-icon"><svg class="icon" aria-hidden="true"><use href="#i-headset"/></svg></span>
-                <span class="mega-menu__promo-copy"><small>ویژه فروشگاه‌ها و همکاران</small><strong>خرید عمده با پشتیبانی مستقیم</strong></span>
-                <span class="mega-menu__promo-action">مشاوره خرید <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></span>
-              </a>
-            </div>
-          </div>
-        </div>
-        <a class="nav-link" href="#best-sellers">پرفروش‌ترین‌ها</a>
-        <a class="nav-link" href="#contact">درخواست همکاری</a>
-        <a class="nav-link" href="#blog">مجله نورصادق</a>
-        <a class="nav-link" href="#contact">تماس با ما</a>
-        <span class="nav-spacer"></span>
-        <span class="nav-note"><svg class="icon"><use href="#i-shield"/></svg> خرید مستقیم از پخش</span>
-      </div>
-    </nav>
-  </header>
+<body data-page="home">
+  <div id="siteHeaderMount"></div>
 
   <main id="top">
     <div class="container">
@@ -145,7 +26,7 @@
             <p>تنوعی کامل از ظروف و ابزارهای کاربردی، با قیمت همکاری و ارسال مطمئن به سراسر ایران.</p>
             <div class="hero-slide__actions">
               <a class="button button--light" href="#categories">مشاهده محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></a>
-              <a class="button button--glass" href="#contact">دریافت لیست قیمت</a>
+              <a class="button button--glass" href="contact.html">دریافت لیست قیمت</a>
             </div>
           </div>
         </article>
@@ -158,7 +39,7 @@
             <p>ظروف نگهداری بادوام و کاربردی برای آشپزخانه‌های مرتب‌تر؛ مناسب خرید تکی و عمده.</p>
             <div class="hero-slide__actions">
               <a class="button button--light" href="#best-sellers">دیدن محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></a>
-              <a class="button button--glass" href="#contact">ثبت سفارش همکاری</a>
+              <a class="button button--glass" href="contact.html">ثبت سفارش همکاری</a>
             </div>
           </div>
         </article>
@@ -170,8 +51,8 @@
             <h2>خرید عمده آسان،<br><em>قیمت مناسب همکاران</em></h2>
             <p>از انتخاب محصولات پرکاربرد آشپزخانه تا ثبت سفارش، همراه شما هستیم.</p>
             <div class="hero-slide__actions">
-              <a class="button button--light" href="#contact">دریافت لیست قیمت <svg class="icon"><use href="#i-arrow-left"/></svg></a>
-              <a class="button button--glass" href="#contact">تماس با ما</a>
+              <a class="button button--light" href="contact.html">دریافت لیست قیمت <svg class="icon"><use href="#i-arrow-left"/></svg></a>
+              <a class="button button--glass" href="contact.html">تماس با ما</a>
             </div>
           </div>
         </article>
@@ -203,27 +84,27 @@
       <section class="section" id="categories" aria-labelledby="categories-title">
         <div class="section-heading">
           <div><span class="section-kicker">خرید آسان، انتخاب کامل</span><h2 id="categories-title">دسته‌بندی محصولات</h2><p>محصول موردنظرتان را سریع و راحت پیدا کنید.</p></div>
-          <a class="text-link" href="#best-sellers">همه دسته‌ها <svg class="icon"><use href="#i-arrow-left"/></svg></a>
+          <a class="text-link" href="store.html">همه دسته‌ها <svg class="icon"><use href="#i-arrow-left"/></svg></a>
         </div>
         <div class="category-grid">
-          <a class="category-card" href="#best-sellers"><span class="category-art"><img class="category-photo" src="assets/product-lunchbox.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف یکبار مصرف</strong><small>برای خانه و کسب‌وکار</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#best-sellers"><span class="category-art"><img class="category-photo" src="assets/product-bowls.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>لوازم آشپزخانه</strong><small>کاربردی و بادوام</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#cookware"><span class="category-art"><img class="category-photo" src="assets/product-bucket.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>سطل و لگن</strong><small>در اندازه‌های متنوع</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#best-sellers"><span class="category-art"><img class="category-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف نگهداری</strong><small>برای نگهداری تازه‌تر</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#best-sellers"><span class="category-art"><img class="category-photo" src="assets/product-bottle.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>بطری و قمقمه</strong><small>سبک و خوش‌دست</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#best-sellers"><span class="category-art"><img class="category-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>باکس و سبد</strong><small>نظم بیشتر، فضای بهتر</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#cookware"><span class="category-art"><img class="category-photo" src="assets/product-cookware.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف پخت</strong><small>انتخابی برای هر روز</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
-          <a class="category-card" href="#cookware"><span class="category-art"><img class="category-photo" src="assets/product-bowls.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف پذیرایی</strong><small>زیبا و کاربردی</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=storage"><span class="category-art"><img class="category-photo" src="assets/product-lunchbox.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف یکبار مصرف</strong><small>برای خانه و کسب‌وکار</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html"><span class="category-art"><img class="category-photo" src="assets/product-bowls.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>لوازم آشپزخانه</strong><small>کاربردی و بادوام</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=utility"><span class="category-art"><img class="category-photo" src="assets/product-bucket.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>سطل و لگن</strong><small>در اندازه‌های متنوع</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=storage"><span class="category-art"><img class="category-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف نگهداری</strong><small>برای نگهداری تازه‌تر</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=drinkware"><span class="category-art"><img class="category-photo" src="assets/product-bottle.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>بطری و قمقمه</strong><small>سبک و خوش‌دست</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=storage"><span class="category-art"><img class="category-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>باکس و سبد</strong><small>نظم بیشتر، فضای بهتر</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=cookware"><span class="category-art"><img class="category-photo" src="assets/product-cookware.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف پخت</strong><small>انتخابی برای هر روز</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
+          <a class="category-card" href="store.html?category=tableware"><span class="category-art"><img class="category-photo" src="assets/product-bowls.jpg" alt="" loading="lazy" decoding="async"></span><span class="category-card__text"><strong>ظروف پذیرایی</strong><small>زیبا و کاربردی</small></span><span class="category-arrow"><svg class="icon"><use href="#i-arrow-left"/></svg></span></a>
         </div>
       </section>
 
       <section class="promo-grid" aria-label="پیشنهادهای نورصادق">
-        <a class="promo-card promo-card--blue" href="#cookware">
+        <a class="promo-card promo-card--blue" href="store.html?category=cookware">
           <span class="promo-card__art"><img class="promo-photo" src="assets/product-cookware.jpg" alt="" loading="lazy" decoding="async"></span>
           <span class="promo-card__copy"><small>آماده‌اید برای آشپزی بهتر؟</small><strong>ظروف پخت‌وپز کاربردی</strong><span>دیدن مجموعه <svg class="icon"><use href="#i-arrow-left"/></svg></span></span>
           <svg class="promo-decoration" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="34"/></svg>
         </a>
-        <a class="promo-card promo-card--pale" href="#best-sellers">
+        <a class="promo-card promo-card--pale" href="store.html?category=storage">
           <span class="promo-card__art"><img class="promo-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"></span>
           <span class="promo-card__copy"><small>منظم‌تر از همیشه</small><strong>باکس‌ها و ظروف نگهداری</strong><span>مشاهده محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></span></span>
           <svg class="promo-decoration" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="34"/></svg>
@@ -233,22 +114,22 @@
       <section class="section product-shelf" id="best-sellers" aria-labelledby="best-title">
         <div class="section-heading">
           <div><span class="section-kicker">محبوبِ همکاران</span><h2 id="best-title">پرفروش‌ترین‌ها</h2><p>پیشنهادهای پرفروش با قیمت ویژه خرید عمده.</p></div>
-          <a class="text-link" href="#cookware">مشاهده همه محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></a>
+          <a class="text-link" href="store.html?sort=popular">مشاهده همه محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></a>
         </div>
         <div class="product-grid">
-          <article class="product-card" data-search="بطری پلاستیکی درب دار یک لیتری بطری قمقمه p 104">
+          <article class="product-card" data-search="بطری پلاستیکی درب دار یک لیتری بطری قمقمه p 104" data-product-id="NP-104">
             <div class="product-photo"><span class="product-badge">پرفروش</span><button class="favorite-button" type="button" aria-label="افزودن بطری به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-bottle.jpg" alt="بطری پلاستیکی" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-104</span><span class="stock"><i></i> موجود</span></div><h3>بطری پلاستیکی درب‌دار یک لیتری</h3><p class="product-note">مناسب آبمیوه، شربت و نگهداری مایعات</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">جین ۶ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۲۴٬۵۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
-          <article class="product-card" data-search="ظرف فریزری نگهداری چند خانه بسته ظروف یکبار مصرف np 210">
+          <article class="product-card" data-search="ظرف فریزری نگهداری چند خانه بسته ظروف یکبار مصرف np 210" data-product-id="NP-210">
             <div class="product-photo"><span class="product-badge product-badge--soft">انتخاب همکاران</span><button class="favorite-button" type="button" aria-label="افزودن ظروف به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-storage.jpg" alt="ظروف نگهداری" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-210</span><span class="stock"><i></i> موجود</span></div><h3>ظرف فریزری درب‌دار چندخانه</h3><p class="product-note">چیدمان راحت و درب محکم برای نگهداری</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">کارتن ۲۴ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۳۸٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
-          <article class="product-card" data-search="سطل زباله پدالی ده لیتری سطل لگن np 318">
+          <article class="product-card" data-search="سطل زباله پدالی ده لیتری سطل لگن np 318" data-product-id="NP-318">
             <div class="product-photo"><span class="product-badge">قیمت ویژه</span><button class="favorite-button" type="button" aria-label="افزودن سطل به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-bucket.jpg" alt="سطل پلاستیکی" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-318</span><span class="stock"><i></i> موجود</span></div><h3>سطل پدالی ۱۰ لیتری</h3><p class="product-note">بدنه مقاوم، مناسب خانه و محیط کار</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">جین ۶ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۱۱۸٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
-          <article class="product-card" data-search="ست ظروف نگهداری چهار تکه ظرف درب دار سرویس آشپزخانه np 426">
+          <article class="product-card" data-search="ست ظروف نگهداری چهار تکه ظرف درب دار سرویس آشپزخانه np 426" data-product-id="NP-426">
             <div class="product-photo"><span class="product-badge product-badge--soft">۴ تکه</span><button class="favorite-button" type="button" aria-label="افزودن ست ظروف به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-storage.jpg" alt="ست ظروف نگهداری" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-426</span><span class="stock"><i></i> موجود</span></div><h3>ست ظروف نگهداری چهار تکه</h3><p class="product-note">در چند اندازه برای نظم بیشتر آشپزخانه</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">کارتن ۲۴ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۱۵۶٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
@@ -258,22 +139,22 @@
       <section class="section product-shelf" id="cookware" aria-labelledby="cookware-title">
         <div class="section-heading">
           <div><span class="section-kicker">برای خانه‌ای گرم‌تر</span><h2 id="cookware-title">منتخب نورصادق؛ سرویس قابلمه و ظروف پخت</h2><p>محصولات خوش‌ساخت و کاربردی برای آشپزی هر روز.</p></div>
-          <a class="text-link" href="#best-sellers">دیدن مجموعه <svg class="icon"><use href="#i-arrow-left"/></svg></a>
+          <a class="text-link" href="store.html?category=cookware">دیدن مجموعه <svg class="icon"><use href="#i-arrow-left"/></svg></a>
         </div>
         <div class="product-grid">
-          <article class="product-card" data-search="سرویس قابلمه سه پارچه ظروف پخت قابلمه np 532">
+          <article class="product-card" data-search="سرویس قابلمه سه پارچه ظروف پخت قابلمه np 532" data-product-id="NP-532">
             <div class="product-photo"><span class="product-badge">پیشنهاد ویژه</span><button class="favorite-button" type="button" aria-label="افزودن قابلمه به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-cookware.jpg" alt="قابلمه" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-532</span><span class="stock"><i></i> موجود</span></div><h3>سرویس قابلمه سه پارچه</h3><p class="product-note">طراحی سبک با دسته‌های خوش‌دست</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">جین ۶ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۴۸۵٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
-          <article class="product-card" data-search="کاسه گرد درب دار ظروف پذیرایی لگن np 608">
+          <article class="product-card" data-search="کاسه گرد درب دار ظروف پذیرایی لگن np 608" data-product-id="NP-608">
             <div class="product-photo"><span class="product-badge product-badge--soft">کاربردی</span><button class="favorite-button" type="button" aria-label="افزودن کاسه به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-bowls.jpg" alt="کاسه پلاستیکی" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-608</span><span class="stock"><i></i> موجود</span></div><h3>کاسه گرد درب‌دار</h3><p class="product-note">انتخابی ساده برای سرو و نگهداری</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">کارتن ۲۴ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۵۲٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
-          <article class="product-card" data-search="قابلمه دسته دار آشپزی ظرف پخت np 714">
+          <article class="product-card" data-search="قابلمه دسته دار آشپزی ظرف پخت np 714" data-product-id="NP-714">
             <div class="product-photo"><span class="product-badge product-badge--soft">پرفروش</span><button class="favorite-button" type="button" aria-label="افزودن قابلمه به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-cookware.jpg" alt="قابلمه دسته‌دار" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-714</span><span class="stock"><i></i> موجود</span></div><h3>قابلمه دسته‌دار سایز متوسط</h3><p class="product-note">مناسب استفاده روزمره و شست‌وشوی آسان</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">جین ۶ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۲۱۹٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
-          <article class="product-card" data-search="ظرف غذا درب دار ظرف نگهداری باکس np 827">
+          <article class="product-card" data-search="ظرف غذا درب دار ظرف نگهداری باکس np 827" data-product-id="NP-827">
             <div class="product-photo"><span class="product-badge">جدید</span><button class="favorite-button" type="button" aria-label="افزودن ظرف غذا به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button><img class="product-card-image" src="assets/product-lunchbox.jpg" alt="ظرف غذا" loading="lazy" decoding="async"></div>
             <div class="product-content"><div class="product-meta"><span>کد محصول: NP-827</span><span class="stock"><i></i> موجود</span></div><h3>ظرف غذا درب‌دار با قفل</h3><p class="product-note">سبک، محکم و مناسب همراه داشتن غذا</p><div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">کارتن ۲۴ عددی</span></div><div class="product-price"><small>قیمت همکاری از</small><strong>۸۶٬۰۰۰ <small>تومان</small></strong></div><button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button></div>
           </article>
@@ -304,12 +185,12 @@
       <section class="section blog-section" id="blog" aria-labelledby="blog-title">
         <div class="section-heading">
           <div><span class="section-kicker">ایده، تجربه، انتخاب بهتر</span><h2 id="blog-title">از وبلاگ نورصادق</h2><p>نکته‌هایی کوتاه و مفید برای خرید و استفاده بهتر.</p></div>
-          <a class="text-link" href="#blog">همه مقاله‌ها <svg class="icon"><use href="#i-arrow-left"/></svg></a>
+          <a class="text-link" href="blog.html">همه مقاله‌ها <svg class="icon"><use href="#i-arrow-left"/></svg></a>
         </div>
         <div class="blog-grid">
-          <article class="blog-card"><a href="#contact" class="blog-visual blog-visual--one" aria-label="راهنمای انتخاب ظروف پلاستیکی"><span class="blog-visual__label">راهنمای خرید</span><img class="blog-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"><span class="blog-visual__spark">✳</span></a><div class="blog-card__body"><div class="blog-meta"><span>راهنمای خرید</span><span>۵ دقیقه مطالعه</span></div><h3><a href="#contact">راهنمای خرید ظروف پلاستیکی باکیفیت</a></h3><p>برای یک خرید به‌صرفه، به این نکته‌های ساده توجه کنید.</p><a class="blog-read" href="#contact">ادامه مطلب <svg class="icon"><use href="#i-arrow-left"/></svg></a></div></article>
-          <article class="blog-card"><a href="#contact" class="blog-visual blog-visual--two" aria-label="نگهداری ظروف پلاستیکی"><span class="blog-visual__label">خانه و آشپزخانه</span><img class="blog-photo" src="assets/product-bowls.jpg" alt="" loading="lazy" decoding="async"><span class="blog-visual__spark">✳</span></a><div class="blog-card__body"><div class="blog-meta"><span>خانه و آشپزخانه</span><span>۴ دقیقه مطالعه</span></div><h3><a href="#contact">چطور از ظروف پلاستیکی بهتر نگهداری کنیم؟</a></h3><p>چند عادت کوچک برای ماندگاری بیشتر ظروف روزمره.</p><a class="blog-read" href="#contact">ادامه مطلب <svg class="icon"><use href="#i-arrow-left"/></svg></a></div></article>
-          <article class="blog-card"><a href="#contact" class="blog-visual blog-visual--three" aria-label="خرید عمده ظروف"><span class="blog-visual__label">ویژه همکاران</span><img class="blog-photo" src="assets/hero-products.jpg" alt="" loading="lazy" decoding="async"><span class="blog-visual__spark">✳</span></a><div class="blog-card__body"><div class="blog-meta"><span>ویژه همکاران</span><span>۳ دقیقه مطالعه</span></div><h3><a href="#contact">خرید عمده؛ از انتخاب تا سفارش مطمئن</a></h3><p>با چند مرحله ساده، سفارش‌های خود را سریع‌تر ثبت کنید.</p><a class="blog-read" href="#contact">ادامه مطلب <svg class="icon"><use href="#i-arrow-left"/></svg></a></div></article>
+          <article class="blog-card"><a href="blog-detail.html?slug=buying-guide" class="blog-visual blog-visual--one" aria-label="راهنمای انتخاب ظروف پلاستیکی"><span class="blog-visual__label">راهنمای خرید</span><img class="blog-photo" src="assets/product-storage.jpg" alt="" loading="lazy" decoding="async"><span class="blog-visual__spark">✳</span></a><div class="blog-card__body"><div class="blog-meta"><span>راهنمای خرید</span><span>۵ دقیقه مطالعه</span></div><h3><a href="blog-detail.html?slug=buying-guide">راهنمای خرید ظروف پلاستیکی باکیفیت</a></h3><p>برای یک خرید به‌صرفه، به این نکته‌های ساده توجه کنید.</p><a class="blog-read" href="blog-detail.html?slug=buying-guide">ادامه مطلب <svg class="icon"><use href="#i-arrow-left"/></svg></a></div></article>
+          <article class="blog-card"><a href="blog-detail.html?slug=care-guide" class="blog-visual blog-visual--two" aria-label="نگهداری ظروف پلاستیکی"><span class="blog-visual__label">خانه و آشپزخانه</span><img class="blog-photo" src="assets/product-bowls.jpg" alt="" loading="lazy" decoding="async"><span class="blog-visual__spark">✳</span></a><div class="blog-card__body"><div class="blog-meta"><span>خانه و آشپزخانه</span><span>۴ دقیقه مطالعه</span></div><h3><a href="blog-detail.html?slug=care-guide">چطور از ظروف پلاستیکی بهتر نگهداری کنیم؟</a></h3><p>چند عادت کوچک برای ماندگاری بیشتر ظروف روزمره.</p><a class="blog-read" href="blog-detail.html?slug=care-guide">ادامه مطلب <svg class="icon"><use href="#i-arrow-left"/></svg></a></div></article>
+          <article class="blog-card"><a href="blog-detail.html?slug=wholesale-guide" class="blog-visual blog-visual--three" aria-label="خرید عمده ظروف"><span class="blog-visual__label">ویژه همکاران</span><img class="blog-photo" src="assets/hero-products.jpg" alt="" loading="lazy" decoding="async"><span class="blog-visual__spark">✳</span></a><div class="blog-card__body"><div class="blog-meta"><span>ویژه همکاران</span><span>۳ دقیقه مطالعه</span></div><h3><a href="blog-detail.html?slug=wholesale-guide">خرید عمده؛ از انتخاب تا سفارش مطمئن</a></h3><p>با چند مرحله ساده، سفارش‌های خود را سریع‌تر ثبت کنید.</p><a class="blog-read" href="blog-detail.html?slug=wholesale-guide">ادامه مطلب <svg class="icon"><use href="#i-arrow-left"/></svg></a></div></article>
         </div>
       </section>
 
@@ -321,26 +202,10 @@
     </div>
   </main>
 
-  <footer class="site-footer" id="contact">
-    <div class="container footer-main">
-      <div class="footer-about">
-        <a class="brand brand--footer" href="#top"><span class="brand__logo"><img src="assets/logo22.png" alt=""></span><span class="brand__copy"><strong>نورصادق</strong><small>تولید و پخش لوازم ریز آشپزخانه</small></span></a>
-        <p>تجربه‌ای مطمئن در تأمین محصولات پلاستیکی خانه و آشپزخانه؛ همراه فروشگاه‌ها و همکاران در سراسر ایران.</p>
-        <div class="social-links"><a href="#contact" aria-label="اینستاگرام"><svg class="icon"><use href="#i-instagram"/></svg></a><a href="#contact" aria-label="تماس تلفنی"><svg class="icon"><use href="#i-phone"/></svg></a><a href="#contact" aria-label="ایمیل"><svg class="icon"><use href="#i-mail"/></svg></a></div>
-      </div>
-      <div class="footer-column"><h3>دسترسی سریع</h3><a href="#categories">دسته‌بندی محصولات</a><a href="#best-sellers">پرفروش‌ترین‌ها</a><a href="#contact">درخواست همکاری</a><a href="#blog">مجله نورصادق</a></div>
-      <div class="footer-column"><h3>راهنمای خرید</h3><a href="#contact">نحوه ثبت سفارش</a><a href="#contact">شرایط ارسال</a><a href="#contact">سؤالات متداول</a><a href="#contact">قوانین و مقررات</a></div>
-      <div class="footer-column footer-contact"><h3>راه‌های ارتباطی</h3><a href="tel:02155501234"><svg class="icon"><use href="#i-phone"/></svg> ۰۲۱-۵۵۵۰۱۲۳۴</a><a href="mailto:info@noorsadegh.ir"><svg class="icon"><use href="#i-mail"/></svg> info@noorsadegh.ir</a><span><svg class="icon"><use href="#i-location"/></svg> تهران، بازار بزرگ تهران</span><span><svg class="icon"><use href="#i-clock"/></svg> شنبه تا پنجشنبه، ۹ تا ۱۷</span>
-        <div class="footer-trust" aria-label="جایگاه نماد اعتماد الکترونیکی">
-          <div class="footer-trust__slot" id="enamad-slot"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>جایگاه اینماد</span></div>
-          <div class="footer-trust__copy"><strong>نماد اعتماد الکترونیکی</strong><small>نشان رسمی اینماد در این بخش قرار می‌گیرد.</small></div>
-        </div>
-      </div>
-    </div>
-    <div class="container footer-bottom"><span>© <span id="year">۲۰۲۶</span> نورصادق. تمامی حقوق محفوظ است.</span><span>با افتخار، همراه کسب‌وکارهای ایرانی <b>✦</b></span></div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="siteFooterMount"></div>
+  <script src="products.js" defer></script>
+  <script src="blog-data.js" defer></script>
+  <script src="site-shell.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

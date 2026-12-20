@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0047AB">
+  <meta name="description" content="فهرست محصولات خانه و آشپزخانه نورصادق، دسته‌بندی کالاها و قیمت‌های همکاری.">
+  <title>فروشگاه محصولات | نورصادق</title>
+  <link rel="icon" type="image/png" href="assets/logo22.png">
+  <link rel="preload" href="assets/fonts/Modam-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Modam-Black.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="store">
+  <div id="siteHeaderMount"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسیر صفحه"><a href="index.html#top">خانه</a><svg class="icon"><use href="#i-chevron"/></svg><span>فروشگاه</span></nav>
+      <section class="page-hero" aria-labelledby="store-title">
+        <div class="page-hero__copy"><span class="eyebrow">کالای کاربردی، خرید همکاری</span><h1 id="store-title">فروشگاه نورصادق</h1><p>محصولات خانه و آشپزخانه را بر اساس دسته‌بندی پیدا کنید؛ نوع فروش و قیمت هر کالا در کارت آن مشخص است.</p></div>
+        <div class="page-hero__stat"><strong>۸</strong><small>محصول در فروشگاه</small></div>
+      </section>
+      <div class="store-layout">
+        <aside class="store-categories" aria-label="فیلتر دسته‌بندی محصولات">
+          <h2>دسته‌بندی محصولات</h2>
+          <div class="store-categories__list">
+            <button class="store-category is-active" type="button" data-category-filter="all" aria-pressed="true"><span>همه محصولات</span><span class="store-category__count">۸</span></button>
+            <button class="store-category" type="button" data-category-filter="storage" aria-pressed="false"><span>ظروف نگهداری</span><span class="store-category__count">۳</span></button>
+            <button class="store-category" type="button" data-category-filter="cookware" aria-pressed="false"><span>پخت‌وپز</span><span class="store-category__count">۲</span></button>
+            <button class="store-category" type="button" data-category-filter="tableware" aria-pressed="false"><span>سرو و پذیرایی</span><span class="store-category__count">۱</span></button>
+            <button class="store-category" type="button" data-category-filter="utility" aria-pressed="false"><span>سطل و لگن</span><span class="store-category__count">۱</span></button>
+            <button class="store-category" type="button" data-category-filter="drinkware" aria-pressed="false"><span>بطری و نوشیدنی</span><span class="store-category__count">۱</span></button>
+            <button class="store-category" type="button" data-category-filter="lunchbox" aria-pressed="false"><span>ظروف غذا و همراه</span><span class="store-category__count">۱</span></button>
+          </div>
+        </aside>
+        <section class="store-results" aria-label="فهرست محصولات">
+          <div class="store-toolbar">
+            <div class="store-toolbar__count"><strong id="storeResultCount">۸</strong> محصول</div>
+            <label for="storeSort">مرتب‌سازی
+              <select id="storeSort"><option value="popular">پیشنهاد نورصادق</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="name">نام کالا</option></select>
+            </label>
+          </div>
+          <section class="product-shelf store-shelf" id="store-shelf" aria-label="محصولات فروشگاه">
+            <div class="product-grid store-grid" data-store-grid></div>
+          </section>
+          <div class="store-empty" id="storeEmpty" hidden><strong>محصولی با این مشخصات پیدا نشد</strong><p>دسته‌بندی یا عبارت جست‌وجو را تغییر دهید.</p><button class="button button--light" type="button" id="storeClearFilters">نمایش همه محصولات <svg class="icon"><use href="#i-arrow-left"/></svg></button></div>
+        </section>
+      </div>
+      <div class="notice" style="margin-top:22px"><svg class="icon"><use href="#i-shield"/></svg><span>قیمت‌ها به تومان و به‌عنوان «قیمت همکاری از» نمایش داده می‌شوند. موجودی، نوع بسته‌بندی و هزینهٔ ارسال را پیش از نهایی‌کردن سفارش با پشتیبانی هماهنگ کنید.</span></div>
+    </div>
+  </main>
+  <div id="siteFooterMount"></div>
+  <script src="products.js" defer></script>
+  <script src="blog-data.js" defer></script>
+  <script src="site-shell.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
