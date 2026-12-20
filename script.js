@@ -122,7 +122,7 @@
   const productCardMarkup = (product) => `
     <article class="product-card" data-product-id="${escapeHTML(product.id)}" data-search="${escapeHTML(`${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType} ${getProductBrandName(product)}`)}">
       <div class="product-photo">
-        <span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(product.badge)}</span>
+        <span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(isDiscountedProduct(product) && product.badge !== 'قیمت ویژه' ? 'تخفیف ویژه' : product.badge)}</span>
         <button class="favorite-button" type="button" aria-label="افزودن ${escapeHTML(product.title)} به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
         <a class="product-photo__link" href="${escapeHTML(productDetailUrl(product.id))}" aria-label="مشاهده جزئیات ${escapeHTML(product.title)}"><img class="product-card-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy" decoding="async"></a>
       </div>

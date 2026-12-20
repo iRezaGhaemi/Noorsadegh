@@ -15,6 +15,7 @@
       image: 'assets/product-bottle.jpg',
       imageAlt: 'بطری پلاستیکی درب‌دار',
       badge: 'پرفروش',
+      discounted: true,
       popularity: 92
     },
     {
@@ -83,6 +84,7 @@
       image: 'assets/product-cookware.jpg',
       imageAlt: 'سرویس قابلمه سه پارچه',
       badge: 'پیشنهاد ویژه',
+      discounted: true,
       popularity: 90
     },
     {
@@ -117,6 +119,7 @@
       image: 'assets/product-cookware.jpg',
       imageAlt: 'قابلمه دسته‌دار سایز متوسط',
       badge: 'پرفروش',
+      discounted: true,
       popularity: 84
     },
     {
