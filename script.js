@@ -96,7 +96,6 @@
         <div class="product-meta"><span>کد محصول: ${escapeHTML(product.id)}</span><span class="stock"><i></i> موجود</span></div>
         <h3><a class="product-card__title-link" href="${escapeHTML(productDetailUrl(product.id))}">${escapeHTML(product.title)}</a></h3>
         <p class="product-note">${escapeHTML(product.description)}</p>
-        <a class="product-detail-link" href="${escapeHTML(productDetailUrl(product.id))}">مشاهده جزئیات محصول <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
         <div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">${escapeHTML(product.saleType)}</span></div>
         <div class="product-price"><small>قیمت همکاری از</small><strong>${formatNumber(product.price)} <small>تومان</small></strong></div>
         <button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button>
@@ -127,16 +126,6 @@
       title.replaceChildren(titleLink);
     }
 
-    const content = $('.product-content', card);
-    if (content && !$('.product-detail-link', content)) {
-      const detailLink = document.createElement('a');
-      detailLink.className = 'product-detail-link';
-      detailLink.href = detailUrl;
-      detailLink.innerHTML = 'مشاهده جزئیات محصول <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>';
-      const note = $('.product-note', content);
-      if (note) note.insertAdjacentElement('afterend', detailLink);
-      else content.append(detailLink);
-    }
   };
   $$('.product-card').forEach((card) => {
     const product = productsById.get(card.dataset.productId);
@@ -150,12 +139,14 @@
     if (!productDetailPage) return;
     const detail = $('#productDetail');
     const notFound = $('#productNotFound');
+    const specifications = $('.product-specs');
     const descriptionCard = $('.product-detail__description-card');
     const relatedSection = $('.product-related');
     const relatedRoot = $('#relatedProducts');
 
     if (!currentDetailProduct) {
       if (detail) detail.hidden = true;
+      if (specifications) specifications.hidden = true;
       if (descriptionCard) descriptionCard.hidden = true;
       if (relatedSection) relatedSection.hidden = true;
       if (notFound) notFound.hidden = false;
@@ -173,6 +164,7 @@
     const brandName = getProductBrandName(product);
 
     if (detail) detail.hidden = false;
+    if (specifications) specifications.hidden = false;
     if (notFound) notFound.hidden = true;
     if (detailTitle) detailTitle.textContent = product.title;
     if (image) {
@@ -195,7 +187,9 @@
     $('#productDetailBrand') && ($('#productDetailBrand').textContent = brandName || 'اطلاعات برند ثبت نشده است');
     $('#productDetailSaleType') && ($('#productDetailSaleType').textContent = product.saleType || 'برای استعلام');
     $('#productDetailPrice') && ($('#productDetailPrice').textContent = formatPrice(product.price));
+    $('#productDetailTablePrice') && ($('#productDetailTablePrice').textContent = formatPrice(product.price));
     $('#productDetailDescription') && ($('#productDetailDescription').textContent = product.description || 'برای دریافت توضیحات این کالا با پشتیبانی تماس بگیرید.');
+    $('#productDetailSpecificationDescription') && ($('#productDetailSpecificationDescription').textContent = product.description || 'برای دریافت توضیحات این کالا با پشتیبانی تماس بگیرید.');
     $('#productDetailLongDescription') && ($('#productDetailLongDescription').textContent = `در کاتالوگ نورصادق، ${product.title} با توضیح «${product.description}» معرفی شده است. نوع فروش ثبت‌شده برای این کالا ${product.saleType} است. برای دریافت اطلاعات تکمیلی دربارهٔ مشخصات، بسته‌بندی یا موجودی، پیش از سفارش با پشتیبانی هماهنگ کنید.`);
     const favorite = $('#productDetailFavorite');
     if (favorite) favorite.setAttribute('aria-label', `افزودن ${product.title} به علاقه‌مندی‌ها`);

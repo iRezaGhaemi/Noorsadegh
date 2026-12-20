@@ -38,13 +38,6 @@
           <h1 id="productDetailTitle">جزئیات محصول</h1>
           <p class="product-detail__description" id="productDetailDescription">اطلاعات این کالا را از کاتالوگ نورصادق بررسی کنید.</p>
 
-          <div class="product-detail__facts" aria-label="مشخصات اصلی محصول">
-            <div><span>کد محصول</span><strong id="productDetailSku">—</strong></div>
-            <div><span>دسته‌بندی</span><strong id="productDetailCategoryFact">—</strong></div>
-            <div><span>نوع فروش</span><strong id="productDetailSaleType">—</strong></div>
-            <div><span>برند</span><strong id="productDetailBrand">اطلاعات برند ثبت نشده است</strong></div>
-          </div>
-
           <div class="product-detail__price-box">
             <div><span>قیمت همکاری از</span><strong id="productDetailPrice">—</strong></div>
             <small>قیمت درج‌شده برای استعلام همکاری است؛ شرایط و موجودی را پیش از سفارش نهایی هماهنگ کنید.</small>
@@ -64,6 +57,26 @@
           <p class="product-detail__status" id="productDetailStatus" role="status" aria-live="polite" hidden></p>
           <div class="notice product-detail__notice"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span>هزینه و زمان ارسال، حداقل سفارش و جزئیات بسته‌بندی براساس مقصد و نوع فروش مشخص می‌شود؛ پیش از نهایی‌کردن خرید از پشتیبانی استعلام بگیرید.</span></div>
         </div>
+      </section>
+
+      <section class="product-specs" aria-labelledby="productSpecsTitle">
+        <div class="section-heading section-heading--compact">
+          <div><span class="section-kicker">اطلاعات ثبت‌شده</span><h2 id="productSpecsTitle">جدول مشخصات محصول</h2></div>
+        </div>
+        <div class="product-specs__table-wrap">
+          <table class="product-spec-table" aria-label="مشخصات محصول">
+            <tbody>
+              <tr><th scope="row">کد محصول</th><td id="productDetailSku">—</td></tr>
+              <tr><th scope="row">دسته‌بندی</th><td id="productDetailCategoryFact">—</td></tr>
+              <tr><th scope="row">نوع فروش</th><td id="productDetailSaleType">—</td></tr>
+              <tr><th scope="row">برند</th><td id="productDetailBrand">اطلاعات برند ثبت نشده است</td></tr>
+              <tr><th scope="row">قیمت همکاری از</th><td id="productDetailTablePrice">—</td></tr>
+              <tr><th scope="row">موجودی</th><td>برای استعلام</td></tr>
+              <tr><th scope="row">توضیحات کاتالوگ</th><td id="productDetailSpecificationDescription">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="product-specs__note">مشخصاتی مانند جنس، ابعاد و رنگ‌بندی در کاتالوگ فعلی ثبت نشده است؛ برای دریافت جزئیات با پشتیبانی هماهنگ کنید.</p>
       </section>
 
       <section class="product-detail__description-card" aria-labelledby="productDescriptionTitle">
