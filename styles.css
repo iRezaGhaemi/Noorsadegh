@@ -15,6 +15,49 @@
   --shadow: 0 14px 38px rgba(19, 47, 88, .07);
 }
 
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-Medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-ExtraBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/fonts/Modam-Black.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 body {
