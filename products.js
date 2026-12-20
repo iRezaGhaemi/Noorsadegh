@@ -16,6 +16,10 @@
       imageAlt: 'بطری پلاستیکی درب‌دار',
       badge: 'پرفروش',
       discounted: true,
+      originalPrice: 24500,
+      discountPercent: 20,
+      discountedPrice: 19600,
+      discountIsHypothetical: true,
       popularity: 92
     },
     {
@@ -50,6 +54,11 @@
       image: 'assets/product-bucket.jpg',
       imageAlt: 'سطل پلاستیکی پدالی',
       badge: 'قیمت ویژه',
+      discounted: true,
+      originalPrice: 118000,
+      discountPercent: 15,
+      discountedPrice: 100300,
+      discountIsHypothetical: true,
       popularity: 80
     },
     {
@@ -85,6 +94,10 @@
       imageAlt: 'سرویس قابلمه سه پارچه',
       badge: 'پیشنهاد ویژه',
       discounted: true,
+      originalPrice: 485000,
+      discountPercent: 25,
+      discountedPrice: 363750,
+      discountIsHypothetical: true,
       popularity: 90
     },
     {
@@ -120,6 +133,10 @@
       imageAlt: 'قابلمه دسته‌دار سایز متوسط',
       badge: 'پرفروش',
       discounted: true,
+      originalPrice: 219000,
+      discountPercent: 10,
+      discountedPrice: 197100,
+      discountIsHypothetical: true,
       popularity: 84
     },
     {

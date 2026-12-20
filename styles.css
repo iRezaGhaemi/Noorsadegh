@@ -378,6 +378,7 @@ img, svg { display: block; }
 .product-card:hover .product-card-image { transform: scale(1.035); }
 .product-badge { position: absolute; z-index: 2; top: 9px; right: 9px; padding: 3px 8px; border-radius: 20px; color: #FFFFFF; background: var(--primary); font-size: 9px; font-weight: 800; }
 .product-badge--soft { color: var(--primary); background: #FFFFFF; }
+.product-badge--discount { color: #FFFFFF; background: #D93048; box-shadow: 0 4px 11px rgba(174,30,53,.22); font-weight: 900; }
 .favorite-button { position: absolute; z-index: 2; top: 8px; left: 8px; width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(0,71,171,.09); border-radius: 50%; color: #8592A5; background: rgba(255,255,255,.88); cursor: pointer; transition: color .2s ease, background .2s ease, transform .2s ease; }
 .favorite-button .icon { width: 15px; height: 15px; }
 .favorite-button:hover, .favorite-button.is-favorite { color: #FFFFFF; background: #E26773; transform: scale(1.05); }
@@ -395,6 +396,10 @@ img, svg { display: block; }
 .product-price > small { color: #98A3B1; font-size: 9px; }
 .product-price strong { color: var(--primary); font-size: 14.6px; white-space: nowrap; }
 .product-price strong small { color: #8B97A8; font-size: 9px; font-weight: 500; }
+.product-price--discount { align-items: center; }
+.product-price__discount-values { min-width: 0; display: flex; align-items: flex-end; flex-direction: column; gap: 2px; }
+.product-price__discount-values del { color: #8995A5; font-size: 9.3px; line-height: 1.4; text-decoration-color: #D93048; text-decoration-thickness: 1.5px; }
+.product-price__discount-values strong { color: #C7253D; font-size: 14.6px; line-height: 1.45; white-space: nowrap; }
 .add-to-cart { width: 100%; min-height: 44px; margin-top: 12px; padding: 0 11px; display: flex; align-items: center; justify-content: center; gap: 7px; direction: rtl; border: 1px solid transparent; border-radius: 12px; color: #FFFFFF; background: linear-gradient(135deg, #0755BD 0%, var(--primary) 58%, #003A8C 100%); box-shadow: 0 6px 15px rgba(0,71,171,.18); font-size: 12.3px; font-weight: 800; line-height: 1.4; white-space: nowrap; cursor: pointer; transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
 .add-to-cart:hover { background: linear-gradient(135deg, #06499F, #003A8C); box-shadow: 0 9px 20px rgba(0,71,171,.25); transform: translateY(-2px); }
 .add-to-cart:active { transform: translateY(0) scale(.98); box-shadow: none; }

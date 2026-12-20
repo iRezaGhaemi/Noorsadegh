@@ -47,10 +47,29 @@
   const getProductCategories = (product) => Array.isArray(product?.categories)
     ? product.categories
     : product?.category ? [product.category] : [];
+  const getProductOriginalPrice = (product) => Number(product?.originalPrice) > 0
+    ? Number(product.originalPrice)
+    : Number(product?.price) || 0;
+  const getProductDiscountPercent = (product) => {
+    const explicitPercent = Number(product?.discountPercent);
+    if (explicitPercent > 0 && explicitPercent < 100) return Math.round(explicitPercent);
+    const originalPrice = getProductOriginalPrice(product);
+    const discountedPrice = Number(product?.discountedPrice ?? product?.discountPrice);
+    return originalPrice > discountedPrice && discountedPrice > 0
+      ? Math.round((originalPrice - discountedPrice) / originalPrice * 100)
+      : 0;
+  };
+  const getProductDiscountedPrice = (product) => {
+    const explicitPrice = Number(product?.discountedPrice ?? product?.discountPrice);
+    if (explicitPrice > 0) return explicitPrice;
+    const originalPrice = getProductOriginalPrice(product);
+    const percent = getProductDiscountPercent(product);
+    return percent > 0 ? Math.round(originalPrice * (100 - percent) / 100) : Number(product?.price) || 0;
+  };
   const isDiscountedProduct = (product) => product?.badge === 'قیمت ویژه'
     || product?.discounted === true
-    || Number(product?.discountPercent) > 0
-    || Number(product?.originalPrice) > Number(product?.price);
+    || getProductDiscountPercent(product) > 0
+    || getProductOriginalPrice(product) > getProductDiscountedPrice(product);
 
   const toast = $('#toast');
   let toastTimeout;
@@ -119,10 +138,18 @@
   };
 
   const productDetailUrl = (id) => `product-detail.html?id=${encodeURIComponent(id)}`;
-  const productCardMarkup = (product) => `
+  const productCardMarkup = (product, showDiscount = false) => {
+    const discountPercent = showDiscount ? getProductDiscountPercent(product) : 0;
+    const badgeMarkup = discountPercent
+      ? `<span class="product-badge product-badge--discount" title="درصد تخفیف نمونه">${formatNumber(discountPercent)}٪ تخفیف</span>`
+      : `<span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(product.badge)}</span>`;
+    const priceMarkup = discountPercent
+      ? `<div class="product-price product-price--discount"><small>قیمت همکاری</small><span class="product-price__discount-values"><del>${formatPrice(getProductOriginalPrice(product))}</del><strong>${formatPrice(getProductDiscountedPrice(product))}</strong></span></div>`
+      : `<div class="product-price"><small>قیمت همکاری از</small><strong>${formatNumber(product.price)} <small>تومان</small></strong></div>`;
+    return `
     <article class="product-card" data-product-id="${escapeHTML(product.id)}" data-search="${escapeHTML(`${product.id} ${product.title} ${product.description} ${product.categoryLabel} ${product.saleType} ${getProductBrandName(product)}`)}">
       <div class="product-photo">
-        <span class="product-badge${product.badge === 'انتخاب همکاران' || product.badge === 'کاربردی' ? ' product-badge--soft' : ''}">${escapeHTML(isDiscountedProduct(product) && product.badge !== 'قیمت ویژه' ? 'تخفیف ویژه' : product.badge)}</span>
+        ${badgeMarkup}
         <button class="favorite-button" type="button" aria-label="افزودن ${escapeHTML(product.title)} به علاقه‌مندی‌ها" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
         <a class="product-photo__link" href="${escapeHTML(productDetailUrl(product.id))}" aria-label="مشاهده جزئیات ${escapeHTML(product.title)}"><img class="product-card-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy" decoding="async"></a>
       </div>
@@ -131,19 +158,26 @@
         <h3><a class="product-card__title-link" href="${escapeHTML(productDetailUrl(product.id))}">${escapeHTML(product.title)}</a></h3>
         <p class="product-note">${escapeHTML(product.description)}</p>
         <div class="product-pack"><small>نوع فروش</small><span class="product-pack__value">${escapeHTML(product.saleType)}</span></div>
-        <div class="product-price"><small>قیمت همکاری از</small><strong>${formatNumber(product.price)} <small>تومان</small></strong></div>
+        ${priceMarkup}
         <button class="add-to-cart" type="button"><svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد</button>
       </div>
     </article>`;
+  };
 
   const storeGrid = $('[data-store-grid]');
-  if (storeGrid) storeGrid.innerHTML = catalog.map(productCardMarkup).join('');
+  if (storeGrid) storeGrid.innerHTML = catalog.map((product) => productCardMarkup(product)).join('');
   const amazingDealsGrid = $('#amazingDealsGrid');
   const amazingDealsSection = $('#amazing-deals');
   if (amazingDealsGrid) {
     const discountedProducts = catalog.filter(isDiscountedProduct);
-    amazingDealsGrid.innerHTML = discountedProducts.map(productCardMarkup).join('');
+    amazingDealsGrid.innerHTML = discountedProducts.map((product) => productCardMarkup(product, true)).join('');
     if (amazingDealsSection) amazingDealsSection.hidden = discountedProducts.length === 0;
+    const dealsNote = $('#amazingDealsNote');
+    if (dealsNote) {
+      dealsNote.textContent = discountedProducts.some((product) => product.discountIsHypothetical === true)
+        ? 'درصد تخفیف و قیمت‌های قبل/بعد در این بخش نمونهٔ فرضی هستند؛ پیش از انتشار نهایی با مقادیر واقعی جایگزین شوند.'
+        : 'قیمت اصلی و قیمت تخفیف‌دار براساس اطلاعات ثبت‌شده در کاتالوگ نمایش داده می‌شوند.';
+    }
   }
 
   const enhanceProductCardLinks = (card, product) => {
