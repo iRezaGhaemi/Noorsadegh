@@ -21,6 +21,11 @@
     if (brand && typeof brand.name === 'string') return brand.name.trim();
     return typeof product?.brandName === 'string' ? product.brandName.trim() : '';
   };
+  const getProductColorOptions = (product) => Array.isArray(product?.colorOptions)
+    ? product.colorOptions.filter((option) => option && typeof option.name === 'string' && typeof option.value === 'string')
+    : [];
+  const getDefaultProductColor = (product) => getProductColorOptions(product)[0]?.value || '';
+  const getProductColorLabel = (product, value) => getProductColorOptions(product).find((option) => option.value === value)?.name || '';
   const getProductBrandKey = (product) => {
     const brand = product?.brand;
     const identifier = product?.brandId || (brand && typeof brand === 'object' ? brand.id || brand.name : brand) || product?.brandName;
@@ -51,10 +56,20 @@
       const merged = new Map();
       raw.forEach((line) => {
         const product = productsById.get(String(line?.id || ''));
-        const quantity = Math.min(999, Math.floor(Number(line?.quantity) || 0));
-        if (product && quantity > 0) merged.set(product.id, Math.min(999, (merged.get(product.id) || 0) + quantity));
+        const requestedQuantity = Math.min(999, Math.floor(Number(line?.quantity) || 0));
+        const requestedColor = typeof line?.color === 'string' ? line.color : '';
+        const color = getProductColorOptions(product).some((option) => option.value === requestedColor) ? requestedColor : '';
+        if (!product || requestedQuantity <= 0) return;
+        const totalForProduct = [...merged.values()].filter((entry) => entry.id === product.id).reduce((total, entry) => total + entry.quantity, 0);
+        const available = Math.max(0, 999 - totalForProduct);
+        const quantity = Math.min(requestedQuantity, available);
+        if (quantity <= 0) return;
+        const key = `${product.id}\u0000${color}`;
+        const existing = merged.get(key);
+        const lineQuantity = Math.min(999, (existing?.quantity || 0) + quantity);
+        merged.set(key, color ? { id: product.id, quantity: lineQuantity, color } : { id: product.id, quantity: lineQuantity });
       });
-      return [...merged].map(([id, quantity]) => ({ id, quantity }));
+      return [...merged.values()];
     } catch {
       return [];
     }
@@ -65,7 +80,9 @@
     const product = productsById.get(line.id);
     return total + (product ? product.price * line.quantity : 0);
   }, 0);
-  const getCartQuantity = (id) => cart.find((line) => line.id === id)?.quantity || 0;
+  const getCartQuantity = (id, color = null) => cart
+    .filter((line) => line.id === id && (color === null || (line.color || '') === color))
+    .reduce((total, line) => total + line.quantity, 0);
   const saveCart = () => {
     if (storage) {
       try { storage.setItem(storageKey, JSON.stringify(cart)); } catch { /* Keep the in-memory cart usable when storage is blocked. */ }
@@ -162,6 +179,37 @@
     const badge = $('#productDetailBadge');
     const categoryLabel = product.categoryLabel || 'محصولات نورصادق';
     const brandName = getProductBrandName(product);
+    const colorOptions = getProductColorOptions(product);
+    const colorOptionsRoot = $('#productColorOptions');
+    const isHypothetical = product.attributesAreHypothetical === true;
+
+    if (colorOptionsRoot) {
+      colorOptionsRoot.innerHTML = colorOptions.map((color, index) => {
+        const colorId = `productColor-${product.id}-${index}`;
+        const swatch = /^#[0-9A-Fa-f]{6}$/.test(color.hex || '') ? color.hex : '#C8D2E0';
+        return `<span class="product-color-option"><input class="product-color-option__input" id="${escapeHTML(colorId)}" type="radio" name="productColor" value="${escapeHTML(color.value)}"${index === 0 ? ' checked' : ''}><label class="product-color-option__label" for="${escapeHTML(colorId)}"><span class="product-color-option__swatch" style="--color-swatch:${escapeHTML(swatch)}" aria-hidden="true"></span><span class="product-color-option__name">${escapeHTML(color.name)}</span></label></span>`;
+      }).join('');
+      if (!colorOptions.length) colorOptionsRoot.textContent = 'رنگ قابل انتخاب برای این کالا ثبت نشده است.';
+    }
+    const selectedColorName = colorOptions[0]?.name || 'برای استعلام';
+    $('#productSelectedColor') && ($('#productSelectedColor').textContent = selectedColorName);
+    $('#productDetailMaterial') && ($('#productDetailMaterial').textContent = product.material || 'برای استعلام');
+    $('#productDetailSaleTypeSummary') && ($('#productDetailSaleTypeSummary').textContent = product.saleType || 'برای استعلام');
+    $('#productDetailMaterialTable') && ($('#productDetailMaterialTable').textContent = product.material || 'برای استعلام');
+    $('#productDetailColorTable') && ($('#productDetailColorTable').textContent = colorOptions.length ? colorOptions.map((color) => color.name).join('، ') : 'برای استعلام');
+    const optionsBadge = $('#productOptionsBadge');
+    if (optionsBadge) {
+      optionsBadge.hidden = !isHypothetical;
+      optionsBadge.textContent = isHypothetical ? 'نمونهٔ فرضی' : 'اطلاعات کاتالوگ';
+    }
+    const optionsNotice = $('#productOptionsNotice');
+    if (optionsNotice) optionsNotice.textContent = isHypothetical
+      ? 'جنس و رنگ‌های این بخش فعلاً فرضی هستند؛ پیش از سفارش نهایی، مشخصات واقعی را استعلام کنید.'
+      : 'جنس و رنگ‌ها بر اساس اطلاعات ثبت‌شده در کاتالوگ نمایش داده شده‌اند.';
+    const specsNote = $('#productSpecsNote');
+    if (specsNote) specsNote.textContent = isHypothetical
+      ? 'جنس و رنگ‌های درج‌شده در این بخش فعلاً فرضی هستند و باید پیش از سفارش از پشتیبانی استعلام شوند.'
+      : 'برای مشخصات تکمیلی، موجودی و جزئیات سفارش با پشتیبانی هماهنگ کنید.';
 
     if (detail) detail.hidden = false;
     if (specifications) specifications.hidden = false;
@@ -224,20 +272,55 @@
     control.card.classList.toggle('has-cart-quantity', quantity > 0);
   };
   const syncProductCards = () => productControls.forEach((control) => updateProductControl(control, getCartQuantity(control.product.id)));
-  const setCartQuantity = (id, nextQuantity) => {
-    if (!productsById.has(id)) return;
-    const quantity = Math.max(0, Math.min(999, Math.floor(Number(nextQuantity) || 0)));
-    cart = cart.filter((line) => line.id !== id);
-    if (quantity > 0) cart.push({ id, quantity });
+  const setCartQuantity = (id, nextQuantity, color = null) => {
+    const product = productsById.get(id);
+    if (!product) return;
+    let quantity = Math.max(0, Math.min(999, Math.floor(Number(nextQuantity) || 0)));
+    if (color !== null) {
+      const quantityInOtherColors = getCartQuantity(id) - getCartQuantity(id, color);
+      quantity = Math.min(quantity, Math.max(0, 999 - quantityInOtherColors));
+    }
+    const setVariantQuantity = (variantColor, variantQuantity) => {
+      cart = cart.filter((line) => !(line.id === id && (line.color || '') === variantColor));
+      if (variantQuantity > 0) {
+        const line = { id, quantity: variantQuantity };
+        if (variantColor) line.color = variantColor;
+        cart.push(line);
+      }
+    };
+
+    if (color !== null) {
+      setVariantQuantity(color, quantity);
+    } else {
+      const currentQuantity = getCartQuantity(id);
+      if (quantity > currentQuantity) {
+        const existingLine = cart.find((line) => line.id === id);
+        const targetColor = existingLine ? existingLine.color || '' : getDefaultProductColor(product);
+        setVariantQuantity(targetColor, getCartQuantity(id, targetColor) + quantity - currentQuantity);
+      } else if (quantity < currentQuantity) {
+        let quantityToRemove = currentQuantity - quantity;
+        for (const line of cart.filter((item) => item.id === id)) {
+          if (quantityToRemove <= 0) break;
+          const variantColor = line.color || '';
+          const currentVariantQuantity = getCartQuantity(id, variantColor);
+          const removed = Math.min(quantityToRemove, currentVariantQuantity);
+          setVariantQuantity(variantColor, currentVariantQuantity - removed);
+          quantityToRemove -= removed;
+        }
+      }
+    }
     saveCart();
   };
 
   if (productDetailPage && currentDetailProduct) {
     let requestedQuantity = 1;
+    let selectedColor = getDefaultProductColor(currentDetailProduct);
     const quantityOutput = $('#productDetailQuantity');
     const increaseButton = $('#productDetailIncrease');
     const decreaseButton = $('#productDetailDecrease');
     const addButton = $('#productDetailAddToCart');
+    const colorOptionsRoot = $('#productColorOptions');
+    const selectedColorLabel = $('#productSelectedColor');
     const status = $('#productDetailStatus');
     const updateRequestedQuantity = () => {
       if (quantityOutput) quantityOutput.textContent = formatNumber(requestedQuantity);
@@ -245,6 +328,11 @@
       if (decreaseButton) decreaseButton.disabled = requestedQuantity <= 1;
     };
 
+    colorOptionsRoot?.addEventListener('change', (event) => {
+      if (!event.target.matches('input[name="productColor"]')) return;
+      selectedColor = event.target.value;
+      if (selectedColorLabel) selectedColorLabel.textContent = getProductColorLabel(currentDetailProduct, selectedColor) || 'برای استعلام';
+    });
     increaseButton?.addEventListener('click', () => {
       requestedQuantity = Math.min(999, requestedQuantity + 1);
       updateRequestedQuantity();
@@ -255,6 +343,7 @@
     });
     addButton?.addEventListener('click', () => {
       const alreadyInCart = getCartQuantity(currentDetailProduct.id);
+      const selectedColorQuantity = getCartQuantity(currentDetailProduct.id, selectedColor);
       const quantityToAdd = Math.min(requestedQuantity, 999 - alreadyInCart);
       if (quantityToAdd <= 0) {
         if (status) {
@@ -263,8 +352,9 @@
         }
         return;
       }
-      setCartQuantity(currentDetailProduct.id, alreadyInCart + quantityToAdd);
-      const message = `${formatNumber(quantityToAdd)} عدد از «${currentDetailProduct.title}» به سبد خرید اضافه شد.`;
+      setCartQuantity(currentDetailProduct.id, selectedColorQuantity + quantityToAdd, selectedColor);
+      const colorName = getProductColorLabel(currentDetailProduct, selectedColor) || 'برای استعلام';
+      const message = `${formatNumber(quantityToAdd)} عدد از «${currentDetailProduct.title}» با رنگ ${colorName} به سبد خرید اضافه شد.`;
       if (status) {
         status.textContent = message;
         status.hidden = false;
@@ -328,8 +418,8 @@
       row.className = 'cart-item';
       row.innerHTML = `
         <img class="cart-item__image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy">
-        <div class="cart-item__details"><span class="cart-item__sku">کد محصول: ${escapeHTML(product.id)}</span><h2>${escapeHTML(product.title)}</h2><p>نوع فروش: ${escapeHTML(product.saleType)}</p><strong class="cart-item__price">${formatPrice(product.price)}</strong></div>
-        <div class="cart-item__actions"><div class="cart-stepper" role="group" aria-label="تعداد ${escapeHTML(product.title)}"><button type="button" data-cart-action="decrease" data-product-id="${escapeHTML(product.id)}" aria-label="کاهش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite">${formatNumber(line.quantity)}</output><button type="button" data-cart-action="increase" data-product-id="${escapeHTML(product.id)}" aria-label="افزایش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><button class="cart-remove" type="button" data-cart-action="remove" data-product-id="${escapeHTML(product.id)}">حذف کالا</button><strong class="cart-item__price">${formatPrice(product.price * line.quantity)}</strong></div>`;
+        <div class="cart-item__details"><span class="cart-item__sku">کد محصول: ${escapeHTML(product.id)}</span><h2>${escapeHTML(product.title)}</h2><p>نوع فروش: ${escapeHTML(product.saleType)}</p><p>رنگ: ${escapeHTML(getProductColorLabel(product, line.color) || 'انتخاب نشده')}</p><strong class="cart-item__price">${formatPrice(product.price)}</strong></div>
+        <div class="cart-item__actions"><div class="cart-stepper" role="group" aria-label="تعداد ${escapeHTML(product.title)}، رنگ ${escapeHTML(getProductColorLabel(product, line.color) || 'انتخاب نشده')}"><button type="button" data-cart-action="decrease" data-product-id="${escapeHTML(product.id)}" data-product-color="${escapeHTML(line.color || '')}" aria-label="کاهش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output aria-live="polite">${formatNumber(line.quantity)}</output><button type="button" data-cart-action="increase" data-product-id="${escapeHTML(product.id)}" data-product-color="${escapeHTML(line.color || '')}" aria-label="افزایش تعداد ${escapeHTML(product.title)}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><button class="cart-remove" type="button" data-cart-action="remove" data-product-id="${escapeHTML(product.id)}" data-product-color="${escapeHTML(line.color || '')}">حذف کالا</button><strong class="cart-item__price">${formatPrice(product.price * line.quantity)}</strong></div>`;
       root.append(row);
     });
 
@@ -355,10 +445,11 @@
     const button = event.target.closest('[data-cart-action]');
     if (!button) return;
     const id = button.dataset.productId;
-    const current = getCartQuantity(id);
-    if (button.dataset.cartAction === 'increase') setCartQuantity(id, current + 1);
-    if (button.dataset.cartAction === 'decrease') setCartQuantity(id, current - 1);
-    if (button.dataset.cartAction === 'remove') setCartQuantity(id, 0);
+    const color = button.dataset.productColor ?? null;
+    const current = getCartQuantity(id, color);
+    if (button.dataset.cartAction === 'increase') setCartQuantity(id, current + 1, color);
+    if (button.dataset.cartAction === 'decrease') setCartQuantity(id, current - 1, color);
+    if (button.dataset.cartAction === 'remove') setCartQuantity(id, 0, color);
   });
   $('#clearCartButton')?.addEventListener('click', () => {
     cart = [];
@@ -381,7 +472,7 @@
       if (!product) return;
       const row = document.createElement('div');
       row.className = 'checkout-summary__item';
-      row.innerHTML = `<span>${escapeHTML(product.title)} × ${formatNumber(line.quantity)}</span><strong>${formatPrice(product.price * line.quantity)}</strong>`;
+      row.innerHTML = `<span>${escapeHTML(product.title)} · رنگ ${escapeHTML(getProductColorLabel(product, line.color) || 'انتخاب نشده')} × ${formatNumber(line.quantity)}</span><strong>${formatPrice(product.price * line.quantity)}</strong>`;
       root.append(row);
     });
     const subtotal = formatPrice(cartSubtotal());

@@ -38,6 +38,20 @@
           <h1 id="productDetailTitle">جزئیات محصول</h1>
           <p class="product-detail__description" id="productDetailDescription">اطلاعات این کالا را از کاتالوگ نورصادق بررسی کنید.</p>
 
+          <section class="product-options" aria-labelledby="productOptionsTitle">
+            <div class="product-options__heading"><h2 id="productOptionsTitle">مشخصات و انتخاب‌ها</h2><span id="productOptionsBadge">نمونهٔ فرضی</span></div>
+            <div class="product-options__rows">
+              <div class="product-options__row"><span>جنس</span><strong id="productDetailMaterial">برای استعلام</strong></div>
+              <div class="product-options__row"><span>نوع فروش</span><strong id="productDetailSaleTypeSummary">برای استعلام</strong></div>
+            </div>
+            <fieldset class="product-color-field">
+              <legend>انتخاب رنگ</legend>
+              <div class="product-color-options" id="productColorOptions" role="radiogroup" aria-label="انتخاب رنگ محصول"></div>
+              <p class="product-color-selection">رنگ انتخاب‌شده: <strong id="productSelectedColor">—</strong></p>
+            </fieldset>
+            <p class="product-options__notice" id="productOptionsNotice">جنس و رنگ‌های این بخش فعلاً فرضی هستند؛ پیش از سفارش نهایی، مشخصات واقعی را استعلام کنید.</p>
+          </section>
+
           <div class="product-detail__price-box">
             <div><span>قیمت همکاری از</span><strong id="productDetailPrice">—</strong></div>
             <small>قیمت درج‌شده برای استعلام همکاری است؛ شرایط و موجودی را پیش از سفارش نهایی هماهنگ کنید.</small>
@@ -68,6 +82,8 @@
             <tbody>
               <tr><th scope="row">کد محصول</th><td id="productDetailSku">—</td></tr>
               <tr><th scope="row">دسته‌بندی</th><td id="productDetailCategoryFact">—</td></tr>
+              <tr><th scope="row">جنس (فرضی)</th><td id="productDetailMaterialTable">—</td></tr>
+              <tr><th scope="row">رنگ‌های نمونه</th><td id="productDetailColorTable">—</td></tr>
               <tr><th scope="row">نوع فروش</th><td id="productDetailSaleType">—</td></tr>
               <tr><th scope="row">برند</th><td id="productDetailBrand">اطلاعات برند ثبت نشده است</td></tr>
               <tr><th scope="row">قیمت همکاری از</th><td id="productDetailTablePrice">—</td></tr>
@@ -76,7 +92,7 @@
             </tbody>
           </table>
         </div>
-        <p class="product-specs__note">مشخصاتی مانند جنس، ابعاد و رنگ‌بندی در کاتالوگ فعلی ثبت نشده است؛ برای دریافت جزئیات با پشتیبانی هماهنگ کنید.</p>
+        <p class="product-specs__note" id="productSpecsNote">جنس و رنگ‌های درج‌شده در این بخش فعلاً فرضی هستند و باید پیش از سفارش از پشتیبانی استعلام شوند.</p>
       </section>
 
       <section class="product-detail__description-card" aria-labelledby="productDescriptionTitle">
