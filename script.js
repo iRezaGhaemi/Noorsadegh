@@ -130,20 +130,63 @@
     });
   }
 
-  document.querySelectorAll('.add-to-cart').forEach((button) => {
-    button.addEventListener('click', () => {
-      cartItems += 1;
-      if (cartCount) cartCount.textContent = cartItems.toLocaleString('fa-IR');
-      button.classList.add('is-added');
-      button.innerHTML = '<svg class="icon"><use href="#i-check"/></svg> به سبد اضافه شد';
-      showToast('محصول به سبد خرید شما اضافه شد.');
-      window.setTimeout(() => {
-        if (!button.isConnected) return;
-        button.classList.remove('is-added');
-        button.innerHTML = '<svg class="icon"><use href="#i-cart"/></svg> افزودن به سبد';
-      }, 1800);
+  const updateCartCount = () => {
+    cartItems = productCards.reduce((total, card) => total + Number(card.dataset.cartQuantity || 0), 0);
+    if (cartCount) cartCount.textContent = cartItems.toLocaleString('fa-IR');
+  };
+
+  productCards.forEach((card) => {
+    const addButton = card.querySelector('.add-to-cart');
+    if (!addButton) return;
+
+    const productName = card.querySelector('h3')?.textContent.trim() || 'محصول';
+    const quantityControl = document.createElement('div');
+    quantityControl.className = 'product-quantity-control';
+    quantityControl.hidden = true;
+    quantityControl.setAttribute('role', 'group');
+    quantityControl.setAttribute('aria-label', `تغییر تعداد ${productName}`);
+    quantityControl.innerHTML = `
+      <button class="product-quantity-control__button product-quantity-control__button--increase" type="button" data-quantity-increase>
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      </button>
+      <output class="product-quantity-control__value" data-quantity-output aria-live="polite" aria-atomic="true">۰</output>
+      <button class="product-quantity-control__button product-quantity-control__button--decrease" type="button" data-quantity-decrease>
+        <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
+      </button>`;
+    addButton.insertAdjacentElement('afterend', quantityControl);
+
+    const increaseButton = quantityControl.querySelector('[data-quantity-increase]');
+    const decreaseButton = quantityControl.querySelector('[data-quantity-decrease]');
+    const quantityOutput = quantityControl.querySelector('[data-quantity-output]');
+    increaseButton?.setAttribute('aria-label', `افزایش تعداد ${productName}`);
+    decreaseButton?.setAttribute('aria-label', `کاهش تعداد ${productName}`);
+    addButton.setAttribute('aria-label', `افزودن ${productName} به سبد خرید`);
+
+    let quantity = Math.max(0, Number(card.dataset.cartQuantity || 0));
+    const setQuantity = (nextQuantity) => {
+      quantity = Math.max(0, Math.floor(Number(nextQuantity) || 0));
+      card.dataset.cartQuantity = String(quantity);
+      if (quantityOutput) quantityOutput.textContent = quantity.toLocaleString('fa-IR');
+      addButton.hidden = quantity > 0;
+      quantityControl.hidden = quantity === 0;
+      card.classList.toggle('has-cart-quantity', quantity > 0);
+      updateCartCount();
+    };
+
+    addButton.addEventListener('click', () => {
+      if (quantity > 0) return;
+      setQuantity(1);
+      showToast(`«${productName}» به سبد خرید اضافه شد.`);
     });
+    increaseButton?.addEventListener('click', () => setQuantity(quantity + 1));
+    decreaseButton?.addEventListener('click', () => {
+      if (quantity === 0) return;
+      setQuantity(quantity - 1);
+      if (quantity === 0) showToast(`«${productName}» از سبد خرید حذف شد.`);
+    });
+    setQuantity(quantity);
   });
+  updateCartCount();
 
   document.querySelector('.cart-button')?.addEventListener('click', () => {
     showToast(cartItems ? `سبد خرید شما ${cartItems.toLocaleString('fa-IR')} محصول دارد.` : 'سبد خرید شما هنوز خالی است.');
